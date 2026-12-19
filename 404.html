@@ -1,0 +1,2259 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<script>
+window.__errs = [];
+addEventListener('error', function(e){
+  window.__errs.push((e.message || 'resource error') + ' @' + (e.filename || (e.target && e.target.src) || '') + ':' + (e.lineno || 0));
+}, true);
+addEventListener('unhandledrejection', function(e){ window.__errs.push('rej: ' + (e.reason && e.reason.message || e.reason)); });
+</script>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#01020a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>银河系 · 3D 实时星图 | The Milky Way</title>
+<meta name="description" content="一座可交互的实时 3D 银河系：22 万颗 GPU 粒子恒星、旋臂、尘埃带、电离氢星云、HDR 泛光与电影级镜头。">
+<!-- 网站发布信息（GitHub Pages） -->
+<link rel="canonical" href="https://yaoaibing.github.io/milky-way-3d/">
+<meta name="application-name" content="银河系 3D">
+<meta name="apple-mobile-web-app-title" content="银河系 3D">
+<meta name="author" content="yaoaibing">
+<meta name="robots" content="index,follow">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="银河系 · 3D 实时星图">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="银河系 · 3D 实时星图">
+<meta property="og:description" content="打开浏览器就能漫游的实时 3D 银河系：22 万颗 GPU 粒子恒星、四条主旋臂、尘埃带、HDR 泛光与自动巡游，手机和电脑都能看。">
+<meta property="og:url" content="https://yaoaibing.github.io/milky-way-3d/">
+<meta property="og:image" content="https://yaoaibing.github.io/milky-way-3d/assets/og-cover.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="棒旋银河系 3D 实时渲染图">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="银河系 · 3D 实时星图">
+<meta name="twitter:description" content="打开浏览器就能漫游的实时 3D 银河系，手机和电脑都能看。">
+<meta name="twitter:image" content="https://yaoaibing.github.io/milky-way-3d/assets/og-cover.jpg">
+<link rel="icon" type="image/png" sizes="192x192" href="https://yaoaibing.github.io/milky-way-3d/assets/icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="https://yaoaibing.github.io/milky-way-3d/assets/icon-512.png">
+<link rel="apple-touch-icon" sizes="180x180" href="https://yaoaibing.github.io/milky-way-3d/assets/icon-180.png">
+<link rel="manifest" href="https://yaoaibing.github.io/milky-way-3d/manifest.webmanifest">
+<link rel="preconnect" href="https://miaoda.feishu.cn" crossorigin>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@600;900&family=Noto+Sans+SC:wght@300;400;500;700&display=swap">
+<style>
+:root{
+  --ink:#f2f5fb;
+  --muted:rgba(205,220,240,.64);
+  --dim:rgba(188,206,230,.40);
+  --gold:#ffd49a;
+  --gold2:#ffb86b;
+  --blue:#a4c8ff;
+  --line:rgba(255,255,255,.10);
+  --glass:rgba(8,12,24,.44);
+  --glass2:rgba(10,14,28,.62);
+  --serif:'Noto Serif SC','Songti SC','STSong','SimSun',serif;
+  --sans:'Noto Sans SC',system-ui,'PingFang SC','Microsoft YaHei',sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#01020a;color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;overscroll-behavior:none;touch-action:none}
+body{user-select:none;-webkit-user-select:none;position:fixed;inset:0;-webkit-touch-callout:none}
+button{font-family:var(--sans);color:inherit}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none;outline:none}
+#gl.grabbing{cursor:grabbing}
+
+/* ================= 星图标注 ================= */
+#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:3}
+.lb{position:absolute;left:0;top:0;opacity:0;will-change:transform,opacity}
+.lb-dot{position:absolute;left:-3px;top:-3px;width:6px;height:6px;border-radius:50%;background:var(--gold);box-shadow:0 0 10px 2px rgba(255,200,130,.85)}
+.lb-txt{position:absolute;left:14px;top:-11px;white-space:nowrap}
+.lb-txt b{display:block;font-weight:500;font-size:12.5px;letter-spacing:.16em;color:#ffe7c9;text-shadow:0 1px 10px rgba(0,0,0,.95),0 0 22px rgba(0,0,0,.7)}
+.lb-txt span{display:block;margin-top:4px;font-size:10.5px;letter-spacing:.10em;color:rgba(204,222,246,.66);text-shadow:0 1px 8px rgba(0,0,0,.95)}
+.lb-arm .lb-dot{left:-2px;top:-2px;width:4px;height:4px;background:#a9c8ff;box-shadow:0 0 8px rgba(150,190,255,.8)}
+.lb-arm .lb-txt{left:10px;top:-9px}
+.lb-arm .lb-txt b{font-weight:400;font-size:11.5px;letter-spacing:.22em;color:rgba(204,224,252,.9)}
+.lb-left .lb-txt{left:auto;right:15px;top:-11px;text-align:right}
+.lb-left .lb-ring,.lb-left .lb-dot{left:-4px;top:-4px;width:8px;height:8px}
+.lb-left .lb-ring{left:-6px;top:-6px;width:12px;height:12px}
+.lb-core .lb-dot{background:#fff2dc;box-shadow:0 0 14px 4px rgba(255,214,160,.95)}
+.lb-core .lb-txt b{color:#fff0da;letter-spacing:.2em}
+
+.lb-sun .lb-dot{background:#ffffff;box-shadow:0 0 12px 3px rgba(170,214,255,.95);left:-3px;top:-3px}
+.lb-sun .lb-ring{position:absolute;left:-5px;top:-5px;width:10px;height:10px;border-radius:50%;border:1px solid rgba(176,216,255,.9);animation:ping 2.8s cubic-bezier(.1,.3,.3,1) infinite}
+.lb-sun .lb-ring.r2{animation-delay:1.4s}
+.lb-sun .lb-txt{left:16px;top:-12px}
+.lb-sun .lb-txt b{color:#eef6ff;letter-spacing:.18em;font-size:13px}
+.lb-sun .lb-txt span{color:rgba(186,214,248,.8)}
+@keyframes ping{0%{transform:scale(.9);opacity:.95}100%{transform:scale(6.2);opacity:0}}
+
+/* ================= HUD ================= */
+.hud{position:fixed;inset:0;z-index:10;pointer-events:none;opacity:0;transition:opacity 1.8s ease .45s}
+.hud.on{opacity:1}
+.hud.hidden-ui{opacity:0 !important;transition:opacity .5s ease}
+body.no-ui .hud, body.no-ui #loader{display:none !important}
+.hud.hidden-ui *{pointer-events:none !important}
+
+.brand{position:absolute;left:42px;top:36px;max-width:420px}
+.brand-eyebrow{ display:flex;align-items:center;gap:12px;font-size:10.5px;letter-spacing:.46em;color:rgba(255,212,154,.82);font-weight:500;margin-bottom:14px}
+.brand-eyebrow::before{content:'';width:30px;height:1px;background:linear-gradient(90deg,transparent,rgba(255,212,154,.8))}
+.brand h1{margin:0;font-family:var(--serif);font-weight:900;font-size:clamp(46px,4.8vw,78px);line-height:1.02;letter-spacing:.10em;
+  background:linear-gradient(104deg,#ffffff 0%,#fff1d8 28%,#ffd39a 52%,#cfe2ff 88%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 6px 34px rgba(255,190,120,.18)) drop-shadow(0 2px 6px rgba(0,0,0,.6))}
+.brand-en{margin-top:16px;font-size:10.5px;letter-spacing:.56em;color:rgba(214,228,246,.5);font-weight:400}
+.brand-line{width:54px;height:1px;background:linear-gradient(90deg,var(--gold),transparent);margin:18px 0 14px;opacity:.7}
+.brand-sub{margin:0;font-size:12.5px;line-height:1.9;letter-spacing:.12em;color:rgba(204,220,242,.6);font-weight:300}
+.brand-sub b{color:rgba(255,224,184,.9);font-weight:400}
+
+/* 星海图鉴面板 */
+#mask{position:absolute;inset:0;z-index:1;background:rgba(1,2,10,.58);opacity:0;pointer-events:none;transition:opacity .3s ease}
+#mask.on{opacity:1;pointer-events:auto}
+.archive{position:absolute;right:36px;top:36px;z-index:3;width:286px;padding:18px 20px 14px;border-radius:16px;
+  background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(18px) saturate(1.25);-webkit-backdrop-filter:blur(18px) saturate(1.25);
+  box-shadow:0 24px 70px rgba(0,0,0,.42), inset 0 1px 0 rgba(255,255,255,.06);
+  pointer-events:auto;transition:opacity .32s ease,transform .32s ease,visibility .32s}
+.archive.closed{opacity:0;transform:translateY(-10px) scale(.985);pointer-events:none;visibility:hidden}
+.ar-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+.ar-head b{font-family:var(--serif);font-weight:600;font-size:14.5px;letter-spacing:.22em;color:#ffe8cb}
+.ar-head span{font-size:9px;letter-spacing:.24em;color:var(--dim)}
+#arClose{display:none;flex:none;width:26px;height:26px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.06);
+  color:rgba(232,240,255,.85);font-size:12px;line-height:1;cursor:pointer;align-items:center;justify-content:center;padding:0}
+.ar-tabs{display:flex;gap:3px;margin:2px 0 12px;padding:3px;border-radius:999px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.06)}
+.ar-tabs button{flex:1;border:0;background:transparent;color:rgba(196,214,238,.62);font-size:11.5px;letter-spacing:.12em;padding:6px 0;border-radius:999px;cursor:pointer;transition:color .25s,background .25s,box-shadow .25s}
+.ar-tabs button.on{color:#ffe6c2;background:linear-gradient(140deg,rgba(255,214,160,.2),rgba(255,184,107,.07));box-shadow:inset 0 0 0 1px rgba(255,210,150,.32)}
+.ar-pane{display:none}
+.ar-pane.on{display:block;animation:arIn .32s ease}
+@keyframes arIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.ar-txt{margin:0;font-size:11.5px;line-height:1.85;letter-spacing:.04em;color:rgba(204,220,242,.74);font-weight:300}
+.ar-txt b{color:#ffe0b8;font-weight:400}
+.ar-arms{margin:8px 0 0;padding:0;list-style:none}
+.ar-arms li{display:flex;gap:10px;padding:8px 0;border-top:1px solid rgba(255,255,255,.055);align-items:flex-start}
+.ar-arms i{flex:none;width:8px;height:8px;border-radius:50%;margin-top:5px;background:currentColor;box-shadow:0 0 10px currentColor}
+.ar-arms b{display:block;font-weight:500;font-size:12px;letter-spacing:.1em;color:#f3f7ff}
+.ar-arms span{display:block;margin-top:3px;font-size:10.8px;line-height:1.65;letter-spacing:.02em;color:rgba(196,214,238,.62);font-weight:300}
+.ar-kv{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:12px 0 0;padding-top:10px;border-top:1px solid rgba(255,255,255,.07);font-size:11px;letter-spacing:.04em}
+.ar-kv dt{color:rgba(196,214,238,.52);font-weight:300}
+.ar-kv dd{margin:0;color:rgba(244,248,255,.92);text-align:right}
+.ar-tips{margin:0;padding:0;list-style:none;font-size:11px;line-height:1.72;letter-spacing:.02em;color:rgba(198,214,238,.72);font-weight:300}
+.ar-tips li{padding:5px 0;border-top:1px dashed rgba(255,255,255,.07);display:flex;gap:9px}
+.ar-tips li:first-child{border-top:0;padding-top:1px}
+.ar-tips em{font-style:normal;color:#ffd9a8;flex:none;min-width:60px}
+.ar-note{margin:10px 0 0;font-size:10px;line-height:1.7;color:rgba(180,200,226,.46);letter-spacing:.02em}
+.ar-list{margin:0;padding:0;list-style:none}
+.ar-list li{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:7.5px 0;border-top:1px solid rgba(255,255,255,.055)}
+.ar-list li span{font-size:11.5px;letter-spacing:.14em;color:rgba(196,214,238,.55);font-weight:300;white-space:nowrap}
+.ar-list li b{font-size:12px;font-weight:400;letter-spacing:.06em;color:rgba(244,248,255,.92);text-align:right;font-variant-numeric:tabular-nums}
+.ar-list li b em{font-style:normal;color:var(--gold)}
+.ar-foot{margin-top:10px;padding-top:12px;border-top:1px solid rgba(255,255,255,.08);font-size:11px;letter-spacing:.08em;color:rgba(198,216,240,.62)}
+.ar-live{display:flex;align-items:center;gap:8px}
+.ar-live b{color:#ffe2ba;font-weight:500;font-variant-numeric:tabular-nums}
+.pulse{width:6px;height:6px;border-radius:50%;background:#9be8c2;box-shadow:0 0 10px rgba(130,240,190,.9);animation:blink 2.4s ease-in-out infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.35}}
+.ar-row2{display:flex;justify-content:space-between;align-items:center;margin-top:8px;color:rgba(190,210,236,.5)}
+.ar-row2 b{color:rgba(225,236,250,.85);font-weight:500}
+#qualityBtn{pointer-events:auto;cursor:pointer;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:999px;
+  padding:4px 10px;font-size:10.5px;letter-spacing:.1em;color:rgba(232,240,252,.8);transition:.25s}
+#qualityBtn:hover{background:rgba(255,212,154,.14);border-color:rgba(255,212,154,.4);color:#ffe6c2}
+
+/* 底部视角坞 */
+.dock{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);display:flex;gap:4px;padding:6px;border-radius:999px;
+  background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(18px) saturate(1.2);-webkit-backdrop-filter:blur(18px) saturate(1.2);
+  box-shadow:0 18px 50px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.06);pointer-events:auto}
+.dock button{position:relative;display:flex;align-items:center;gap:7px;padding:10px 17px;border:0;border-radius:999px;background:transparent;
+  color:rgba(196,214,238,.66);font-size:12.5px;letter-spacing:.14em;cursor:pointer;transition:color .3s,background .3s,box-shadow .3s;white-space:nowrap}
+.dock button svg{width:15px;height:15px;flex:none;opacity:.85}
+.dock button:hover{color:#fff;background:rgba(255,255,255,.06)}
+.dock button.active{color:#ffe6c2;background:linear-gradient(140deg,rgba(255,214,160,.22),rgba(255,184,107,.08));box-shadow:inset 0 0 0 1px rgba(255,210,150,.36), 0 4px 18px rgba(255,180,100,.10)}
+.dock button.active svg{opacity:1;color:#ffd49a}
+
+/* 右下工具 */
+.tools{position:absolute;right:32px;bottom:28px;display:flex;gap:9px;pointer-events:auto}
+.tools button{position:relative;width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;
+  background:var(--glass);border:1px solid var(--line);color:rgba(200,218,242,.62);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  transition:color .25s,border-color .25s,background .25s,box-shadow .25s}
+.tools button svg{width:17px;height:17px}
+.tools button:hover{color:#fff;border-color:rgba(255,255,255,.26);background:rgba(20,28,48,.62)}
+.tools button.active{color:#ffd9a8;border-color:rgba(255,210,150,.42);background:linear-gradient(150deg,rgba(255,214,160,.18),rgba(16,22,40,.6));box-shadow:0 0 22px rgba(255,190,110,.16)}
+.tools button::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 10px);left:50%;transform:translate(-50%,4px);white-space:nowrap;
+  font-size:10.5px;letter-spacing:.12em;color:rgba(238,244,255,.9);background:rgba(6,10,22,.86);border:1px solid rgba(255,255,255,.12);
+  padding:5px 10px;border-radius:8px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+.tools button:hover::after{opacity:1;transform:translate(-50%,0)}
+
+/* 左下提示 */
+.hints{position:absolute;left:42px;bottom:38px;display:flex;gap:18px;font-size:11px;letter-spacing:.1em;color:rgba(190,208,230,.42);font-weight:300}
+.hints span{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.hints kbd{font-family:var(--sans);font-size:10px;letter-spacing:.06em;color:rgba(226,236,250,.72);padding:2px 7px;border-radius:6px;
+  border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.045)}
+
+/* ================= 载入界面 ================= */
+#loader{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(900px 620px at 50% 42%,rgba(34,48,86,.42),transparent 68%),radial-gradient(700px 520px at 72% 82%,rgba(92,52,40,.20),transparent 64%),#01020a;
+  transition:opacity 1.25s ease,visibility 1.25s}
+#loader.gone{opacity:0;visibility:hidden;pointer-events:none}
+.ld-inner{display:flex;flex-direction:column;align-items:center;text-align:center;transform:translateY(-2vh)}
+.ld-eyebrow{font-size:10.5px;letter-spacing:.55em;color:rgba(255,212,154,.78);margin-bottom:20px;font-weight:500}
+.ld-title{font-family:var(--serif);font-weight:900;font-size:clamp(54px,7vw,86px);letter-spacing:.14em;line-height:1;
+  background:linear-gradient(102deg,#ffffff 4%,#ffedcf 36%,#ffd096 60%,#c9ddff 96%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 8px 44px rgba(255,184,107,.22))}
+.ld-bar{width:236px;height:1px;background:rgba(255,255,255,.14);margin:36px 0 14px;overflow:hidden;border-radius:2px}
+.ld-bar i{display:block;height:100%;width:0%;background:linear-gradient(90deg,#ffd49a,#ffe9cb,#a9c8ff);box-shadow:0 0 12px rgba(255,200,130,.9);transition:width .35s ease}
+.ld-row{width:236px;display:flex;justify-content:space-between;font-size:11px;letter-spacing:.16em;color:rgba(194,212,236,.52);font-weight:300}
+.ld-row b{font-weight:400;font-variant-numeric:tabular-nums;color:rgba(240,232,220,.78)}
+
+/* ================= 降级提示 ================= */
+#fallback{position:fixed;inset:0;z-index:120;display:none;align-items:center;justify-content:center;background:#01020a;padding:24px}
+#fallback.on{display:flex}
+.fb-box{max-width:520px;text-align:center;border:1px solid var(--line);border-radius:18px;padding:34px 32px;background:rgba(10,14,28,.7)}
+.fb-box h2{margin:0 0 12px;font-family:var(--serif);font-weight:600;font-size:22px;letter-spacing:.12em;color:#ffe6c6}
+.fb-box p{margin:0;font-size:13px;line-height:1.9;color:rgba(200,216,238,.7);letter-spacing:.04em}
+
+/* 轻提示 */
+#toast{position:fixed;left:50%;bottom:96px;z-index:60;width:max-content;max-width:calc(100vw - 32px);transform:translate(-50%,12px);opacity:0;pointer-events:none;transition:opacity .4s,transform .4s;
+  padding:9px 18px;border-radius:20px;background:rgba(8,12,24,.82);border:1px solid rgba(255,212,154,.3);font-size:12px;letter-spacing:.14em;color:#ffe6c4;backdrop-filter:blur(12px);white-space:pre-line;line-height:1.9}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+/* 巡游进行中：轻提示让位到字幕上方，避免叠层 */
+body.touring #toast{bottom:calc(188px + env(safe-area-inset-bottom, 0px))}
+@media (max-width:640px){ body.touring #toast{bottom:calc(176px + env(safe-area-inset-bottom, 0px))} }
+@media (max-height:620px){ body.touring #toast{bottom:calc(160px + env(safe-area-inset-bottom, 0px))} }
+
+/* 巡游字幕 */
+#tourCap{position:absolute;left:50%;bottom:94px;width:max-content;transform:translate(-50%,10px);opacity:0;transition:opacity .6s ease,transform .6s ease;text-align:center;pointer-events:none;max-width:calc(100vw - 32px);
+  padding:11px 28px 12px;border-radius:18px;background:rgba(4,7,16,.44);border:1px solid rgba(255,214,160,.14);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+#tourCap.on{opacity:1;transform:translate(-50%,0)}
+#tourCap b{display:block;font-family:var(--serif);font-weight:600;font-size:18px;letter-spacing:.26em;color:#ffe9cf;text-shadow:0 2px 20px rgba(0,0,0,.95),0 0 34px rgba(0,0,0,.7)}
+#tourCap span{display:block;margin-top:6px;font-size:11.5px;letter-spacing:.14em;color:rgba(210,224,246,.78);text-shadow:0 1px 12px rgba(0,0,0,.95)}
+
+/* ================= 响应式 ================= */
+@media (max-width:1480px){ .hints{display:none} }
+@media (max-width:1120px){
+  .archive{position:absolute;right:12px;top:70px;width:min(304px,calc(100vw - 24px));max-height:calc(100vh - 160px);max-height:calc(100dvh - 160px);overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;
+    background:rgba(8,12,24,.88);opacity:0;visibility:hidden;transform:translateY(-8px) scale(.98);pointer-events:none}
+  .archive.open{opacity:1;visibility:visible;transform:none;pointer-events:auto}
+  .archive.closed{opacity:0;visibility:hidden;transform:translateY(-8px) scale(.98);pointer-events:none}
+  .archive .ar-head span{display:none}
+  #arClose{display:flex;margin-left:auto}
+}
+@media (max-width:1040px){
+  .dock{bottom:calc(22px + env(safe-area-inset-bottom, 0px));padding:5px}
+  .dock button{padding:9px 13px;font-size:12px;letter-spacing:.08em;gap:5px}
+  .dock button svg{display:none}
+  .tools{right:18px;bottom:calc(22px + env(safe-area-inset-bottom, 0px));gap:7px}
+  #toast{bottom:calc(88px + env(safe-area-inset-bottom, 0px))}
+  #tourCap{bottom:calc(96px + env(safe-area-inset-bottom, 0px))}
+}
+@media (max-width:980px){
+  .tools{right:16px;top:22px;bottom:auto;gap:7px}
+  .tools button{width:38px;height:38px}
+  .archive{top:72px}
+  #labels .lb-arm{display:none}
+}
+@media (max-width:640px){
+  .brand{left:22px;top:22px;max-width:250px}
+  .brand h1{font-size:38px}
+  .brand-eyebrow{font-size:9px;letter-spacing:.28em;gap:8px;white-space:nowrap}
+  .brand-eyebrow::before{width:18px}
+  .brand-sub{display:none}
+  .brand-line{display:none}
+  .tools{flex-direction:column;top:84px;right:12px;bottom:auto}
+  .tools button::after{display:none}
+  .dock{bottom:calc(16px + env(safe-area-inset-bottom, 0px));padding:5px;max-width:calc(100vw - 16px)}
+  .dock button{padding:9px 11px;font-size:12px;letter-spacing:.06em;gap:4px}
+  .dock button svg{display:none}
+  #toast{bottom:calc(78px + env(safe-area-inset-bottom, 0px));max-width:calc(100vw - 32px);text-align:center}
+  #tourCap{bottom:calc(88px + env(safe-area-inset-bottom, 0px))}
+  #tourCap b{font-size:15px;letter-spacing:.2em}
+  #tourCap span{font-size:10.5px}
+  #labels .lb-arm{display:none}
+  .lb-txt b{font-size:11px;letter-spacing:.12em}
+  .lb-txt span{font-size:9.5px;letter-spacing:.06em}
+  .lb-sun .lb-txt{left:0;right:auto;top:auto;bottom:15px;transform:translateX(-50%);text-align:center}
+  .lb-sun .lb-txt b{font-size:11.5px}
+  .lb-core .lb-txt{left:12px}
+  .lb-core .lb-txt b{font-size:10.5px}
+  .lb-core .lb-txt span{display:none}
+  .archive{top:74px;right:12px}
+}
+@media (max-height:620px){
+  .brand-sub,.brand-line{display:none}
+  .archive{max-height:calc(100vh - 120px);max-height:calc(100dvh - 120px)}
+  #tourCap b{font-size:14px}
+}
+/* 横屏手机：高度很矮，优先保证星系与文字不打架 */
+@media (max-height:480px){
+  .brand{top:14px;left:22px}
+  .brand h1{font-size:34px}
+  .brand-en{margin-top:4px}
+  .tools{top:12px}
+  #labels .lb-arm{display:none}
+  .lb-core .lb-txt span{display:none}
+  .lb-sun .lb-txt span{display:none}
+  #toast{bottom:calc(74px + env(safe-area-inset-bottom, 0px))}
+  #tourCap{bottom:calc(76px + env(safe-area-inset-bottom, 0px))}
+  #tourCap span{font-size:10px;margin-top:3px}
+  body.touring #toast{bottom:calc(152px + env(safe-area-inset-bottom, 0px))}
+}
+</style>
+</head>
+<body>
+<noscript><div style="position:fixed;inset:0;z-index:999;display:flex;align-items:center;justify-content:center;background:#01020a;color:#ffe6c6;font:16px/1.9 'Noto Serif SC',serif;letter-spacing:.08em;text-align:center;padding:24px">需要启用 JavaScript 才能进入 3D 银河系<br><span style="font-size:12px;color:rgba(205,220,240,.6);letter-spacing:.04em">请换用 Chrome / Edge / Safari 等现代浏览器打开</span></div></noscript>
+<canvas id="gl" aria-label="银河系 3D 实时星图"></canvas>
+
+<div class="hud" id="hud">
+  <div id="labels"></div>
+
+  <header class="brand">
+    <div class="brand-eyebrow">MILKY WAY · 3D OBSERVATORY</div>
+    <h1>银河系</h1>
+    <div class="brand-en">THE MILKY WAY GALAXY</div>
+    <div class="brand-line"></div>
+    <p class="brand-sub">棒旋星系 · 盘面直径约 <b>10 万光年</b><br>一座在浏览器中实时呼吸的星海</p>
+  </header>
+
+  <div id="mask"></div>
+
+  <aside class="archive" id="archive" aria-label="星海图鉴">
+    <div class="ar-head">
+      <b>星海图鉴</b>
+      <span>GALACTIC ATLAS</span>
+      <button id="arClose" type="button" aria-label="关闭图鉴">✕</button>
+    </div>
+    <div class="ar-tabs" role="tablist">
+      <button type="button" data-tab="data" class="on" role="tab" aria-selected="true">档案</button>
+      <button type="button" data-tab="arms" role="tab" aria-selected="false">旋臂</button>
+      <button type="button" data-tab="core" role="tab" aria-selected="false">银心</button>
+      <button type="button" data-tab="guide" role="tab" aria-selected="false">指南</button>
+    </div>
+    <div class="ar-pane on" data-pane="data">
+      <ul class="ar-list">
+        <li><span>星系类型</span><b>棒旋星系 <em>SBbc</em></b></li>
+        <li><span>盘面直径</span><b>约 10 万光年</b></li>
+        <li><span>恒星数量</span><b>1000 – 4000 亿颗</b></li>
+        <li><span>星系年龄</span><b>约 136 亿年</b></li>
+        <li><span>太阳距银心</span><b>约 2.6 万光年</b></li>
+        <li><span>银心黑洞</span><b>约 430 万倍太阳质量</b></li>
+      </ul>
+      <div class="ar-foot">
+        <div class="ar-live"><i class="pulse"></i><span>实时渲染 <b id="starCount">0</b> 颗恒星</span></div>
+        <div class="ar-row2"><span><b id="fps">60</b> FPS</span><button id="qualityBtn" type="button" title="切换渲染画质">画质 · 极致</button></div>
+      </div>
+    </div>
+    <div class="ar-pane" data-pane="arms">
+      <p class="ar-txt">银河系是<b>棒旋星系</b>：中央棒的两端各伸出一条主旋臂，再分出两条次级旋臂。旋臂不是固定的物质环，而是<b>密度波</b>——恒星与气体穿过波峰时被压缩，点亮新的恒星摇篮。</p>
+      <ul class="ar-arms">
+        <li><i style="color:#9cc4ff"></i><div><b>盾牌-半人马臂</b><span>内侧主旋臂，自中央棒一端旋出，恒星形成十分活跃。</span></div></li>
+        <li><i style="color:#ffd49a"></i><div><b>英仙臂</b><span>外侧主旋臂，拥有双星团等年轻明亮的星团，在太阳外侧掠过。</span></div></li>
+        <li><i style="color:#f2a6c8"></i><div><b>船底-人马臂</b><span>内侧旋臂，船底座 η 与礁湖星云 M8 等著名星云坐落于此。</span></div></li>
+        <li><i style="color:#8fd8e8"></i><div><b>矩尺臂（外缘臂）</b><span>离银心最远的旋臂，气体稀薄，恒星形成较为缓慢。</span></div></li>
+        <li><i style="color:#ffffff"></i><div><b>猎户臂（本地臂）</b><span>夹在盾牌-半人马臂与英仙臂之间的小支臂，太阳系就在这里，猎户座大星云 M42 位于其中。</span></div></li>
+      </ul>
+    </div>
+    <div class="ar-pane" data-pane="core">
+      <p class="ar-txt"><b>人马座 A*</b> 是银河系中心的超大质量黑洞，质量约为太阳的 430 万倍。它本身不发光，周围却有被引力加速到极高速度的恒星——恒星 S2 约 16 年绕行一周，近心点速度超过光速的 2%。</p>
+      <dl class="ar-kv">
+        <dt>事件视界直径</dt><dd>约 2400 万公里</dd>
+        <dt>距地球</dt><dd>约 2.6 万光年</dd>
+        <dt>观测方式</dt><dd>红外 · 射电 · X 射线</dd>
+        <dt>首张照片</dt><dd>2022 年 · 事件视界望远镜</dd>
+      </dl>
+      <p class="ar-note">可见光被银盘上浓密的尘埃遮挡，因此银心在光学望远镜里是一片暗带；本作中它由金色核球与中央亮棒呈现。</p>
+    </div>
+    <div class="ar-pane" data-pane="guide">
+      <ul class="ar-tips">
+        <li><em>拖动</em><span>旋转视角，松手后带惯性滑行；右键或双指拖动平移</span></li>
+        <li><em>滚轮 / 双指</em><span>缩放，从星系全景一路推进到银心</span></li>
+        <li><em>双击</em><span>随时回到全景视角</span></li>
+        <li><em>1 – 5</em><span>全景 · 俯视 · 侧视 · 银心 · 太阳系</span></li>
+        <li><em>巡游 / T</em><span>底部「巡游」按钮，自动依次飞越五个视角</span></li>
+        <li><em>空格</em><span>开启 / 暂停自动环绕巡航</span></li>
+        <li><em>L / N</em><span>开关星图标注（含太阳轨道）/ 星云与尘埃</span></li>
+        <li><em>I / H</em><span>开关图鉴面板 / 隐藏全部界面进入纯净模式</span></li>
+        <li><em>F / S</em><span>全屏沉浸 / 保存当前画面为 PNG 星图</span></li>
+      </ul>
+      <p class="ar-note">画面由 WebGL2 实时计算：22 万余颗 GPU 粒子恒星与星云均按银河系结构比例程序化生成，属于艺术化科学可视化，并非真实星表定位。</p>
+    </div>
+  </aside>
+
+  <nav class="dock" id="dock" aria-label="视角切换">
+    <button type="button" data-view="hero" class="active" title="全景视角 (1)">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><ellipse cx="8" cy="8" rx="6.6" ry="3.1" transform="rotate(-26 8 8)"/><circle cx="8" cy="8" r="1.7" fill="currentColor" stroke="none"/><circle cx="12.4" cy="4.7" r="0.9" fill="currentColor" stroke="none"/></svg>
+      <span>全景</span>
+    </button>
+    <button type="button" data-view="top" title="俯视星盘 (2)">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="8" cy="8" r="6.3"/><path d="M8 8c1.2-2.4 4.2-2.2 4.4.2M8 8c-1.2 2.4-4.2 2.2-4.4-.2" stroke-linecap="round"/><circle cx="8" cy="8" r="1.1" fill="currentColor" stroke="none"/></svg>
+      <span>俯视</span>
+    </button>
+    <button type="button" data-view="side" title="侧视银盘 (3)">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><ellipse cx="8" cy="8" rx="6.8" ry="1.7"/><circle cx="8" cy="8" r="2.3" fill="currentColor" stroke="none"/><path d="M2.4 11.6h11.2" stroke-linecap="round" opacity=".45"/></svg>
+      <span>侧视</span>
+    </button>
+    <button type="button" data-view="core" title="银心特写 (4)">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="8" cy="8" r="1.9" fill="currentColor" stroke="none"/><path d="M8 1.4v2.4M8 12.2v2.4M1.4 8h2.4M12.2 8h2.4M3.4 3.4l1.7 1.7M10.9 10.9l1.7 1.7M12.6 3.4l-1.7 1.7M5.1 10.9l-1.7 1.7"/></svg>
+      <span>银心</span>
+    </button>
+    <button type="button" data-view="sun" title="太阳系视角 (5)">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="8" cy="8" r="2.2"/><ellipse cx="8" cy="8" rx="6.5" ry="2.8" transform="rotate(28 8 8)"/><circle cx="13" cy="5.3" r="1.1" fill="currentColor" stroke="none"/></svg>
+      <span>太阳系</span>
+    </button>
+    <button type="button" data-action="tour" id="tourBtn" title="自动巡游 (T)" aria-label="自动巡游" aria-pressed="false">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M5.4 3.1l7 4.9-7 4.9z" fill="currentColor" stroke="none"/><ellipse cx="8" cy="8" rx="6.6" ry="6.2" transform="rotate(-28 8 8)" opacity=".55"/></svg>
+      <span>巡游</span>
+    </button>
+  </nav>
+
+  <div class="tools" id="tools">
+    <button type="button" id="btnRotate" class="active" data-tip="自动巡航 · 空格" aria-label="自动旋转" aria-pressed="true">
+      <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.6 9a5.6 5.6 0 1 1-1.65-3.96"/><path d="M14.8 2.6v3.2h-3.2"/><circle cx="9" cy="9" r="1.4" fill="currentColor" stroke="none"/></svg>
+    </button>
+    <button type="button" id="btnLabels" class="active" data-tip="星图标注 · L" aria-label="显示标注" aria-pressed="true">
+      <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 15.6s5-4.6 5-8.1a5 5 0 1 0-10 0c0 3.5 5 8.1 5 8.1z"/><circle cx="9" cy="7.4" r="1.7"/></svg>
+    </button>
+    <button type="button" id="btnNebula" class="active" data-tip="星云与尘埃 · N" aria-label="显示星云" aria-pressed="true">
+      <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7.2 2.2l1.15 3.35L11.7 6.7 8.35 7.85 7.2 11.2 6.05 7.85 2.7 6.7l3.35-1.15z"/><path d="M13.2 10.4l.6 1.7 1.7.6-1.7.6-.6 1.7-.6-1.7-1.7-.6 1.7-.6z"/><circle cx="13.4" cy="4.2" r=".7" fill="currentColor" stroke="none"/></svg>
+    </button>
+    <button type="button" id="btnInfo" data-tip="星海图鉴 · I" aria-label="打开星海图鉴" aria-pressed="false">
+      <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4.6C7.6 3.6 5.6 3.2 3 3.4v10c2.6-.2 4.6.2 6 1.2 1.4-1 3.4-1.4 6-1.2V3.4c-2.6-.2-4.6.2-6 1.2z"/><path d="M9 4.6v10"/></svg>
+    </button>
+    <button type="button" id="btnFull" data-tip="全屏沉浸 · F" aria-label="全屏">
+      <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6.6V3h3.6M11.4 3H15v3.6M15 11.4V15h-3.6M6.6 15H3v-3.6"/></svg>
+    </button>
+    <button type="button" id="btnSave" data-tip="保存星图 · S" aria-label="保存星图">
+      <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2.8v8.4M5.8 8.2L9 11.4l3.2-3.2M3.2 14.6h11.6"/></svg>
+    </button>
+  </div>
+
+  <div id="tourCap" aria-live="polite"><b></b><span></span></div>
+
+  <div class="hints">
+    <span><kbd>拖拽</kbd>旋转</span>
+    <span><kbd>滚轮</kbd>缩放</span>
+    <span><kbd>右键</kbd>平移</span>
+    <span><kbd>双击</kbd>复位</span>
+    <span><kbd>1–5</kbd>视角</span>
+  </div>
+</div>
+
+<div id="loader">
+  <div class="ld-inner">
+    <div class="ld-eyebrow">MILKY WAY · 3D</div>
+    <div class="ld-title">银河系</div>
+    <div class="ld-bar"><i id="ldBar"></i></div>
+    <div class="ld-row"><span id="ldText">正在点亮星海…</span><b id="ldPct">0%</b></div>
+  </div>
+</div>
+
+<div id="fallback">
+  <div class="fb-box">
+    <h2>星图暂时无法点亮</h2>
+    <p id="fbText">当前浏览器未能启用 WebGL 2。请使用新版 Chrome / Edge 打开，并在浏览器设置中开启「硬件加速」后刷新页面。</p>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+(function(){
+'use strict';
+
+/* ================================================================
+   0. 基础工具
+   ================================================================ */
+const $ = (s, el) => (el || document).querySelector(s);
+const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
+const TAU = Math.PI * 2;
+const clamp = (v, a, b) => v < a ? a : (v > b ? b : v);
+const lerp = (a, b, t) => a + (b - a) * t;
+const easeInOutCubic = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+const easeInOutQuart = t => t < 0.5 ? 8 * t * t * t * t : 1 - Math.pow(-2 * t + 2, 4) / 2;
+const easeOutQuart = t => 1 - Math.pow(1 - t, 4);
+
+const params = new URLSearchParams(location.search);
+const DEBUG = {
+  view: params.get('view'),
+  noIntro: params.has('view') || params.get('intro') === '0',
+  ui: params.get('ui') !== '0',
+  freeze: params.has('freeze'),
+  freezeT: params.has('ft') ? (parseFloat(params.get('ft')) || 16.0) : 16.0,
+  labelsOff: params.get('labels') === '0',
+  noThrottle: params.has('freeze') || params.has('nothrottle'),
+};
+
+function mulberry32(seed){
+  let a = seed >>> 0;
+  return function(){
+    a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function makeRng(seed){
+  const u = mulberry32(seed);
+  let cache = null;
+  function rand(){ return u(); }
+  function gauss(){
+    if(cache !== null){ const v = cache; cache = null; return v; }
+    let a = 0, b = 0;
+    while(a === 0) a = u();
+    while(b === 0) b = u();
+    const m = Math.sqrt(-2 * Math.log(a));
+    cache = m * Math.sin(TAU * b);
+    return m * Math.cos(TAU * b);
+  }
+  return { rand, gauss, range: (a, b) => a + (b - a) * u(), int: (a, b) => Math.floor(a + (b - a + 1) * u()) };
+}
+
+/* 恒星色温 → 线性 RGB 调色板 */
+const TEMP_STOPS = [
+  [2600, 1.00, 0.30, 0.06],
+  [3400, 1.00, 0.46, 0.16],
+  [4300, 1.00, 0.64, 0.34],
+  [5400, 1.00, 0.82, 0.60],
+  [6400, 0.98, 0.93, 0.86],
+  [7000, 0.80, 0.88, 1.00],
+  [9500, 0.55, 0.74, 1.00],
+  [14000, 0.36, 0.60, 1.00],
+  [22000, 0.24, 0.48, 1.00],
+  [35000, 0.18, 0.38, 1.00],
+];
+function tempRGB(t){
+  if(t <= TEMP_STOPS[0][0]){ const s = TEMP_STOPS[0]; return [s[1], s[2], s[3]]; }
+  for(let i = 1; i < TEMP_STOPS.length; i++){
+    const A = TEMP_STOPS[i - 1], B = TEMP_STOPS[i];
+    if(t <= B[0]){
+      const k = (t - A[0]) / (B[0] - A[0]);
+      return [A[1] + (B[1] - A[1]) * k, A[2] + (B[2] - A[2]) * k, A[3] + (B[3] - A[3]) * k];
+    }
+  }
+  const L = TEMP_STOPS[TEMP_STOPS.length - 1];
+  return [L[1], L[2], L[3]];
+}
+
+/* ================================================================
+   1. 银河系结构参数
+   ================================================================ */
+const SPIN = 0.028;            // 银盘缓慢自转（弧度/秒）
+const FOV = 38 * Math.PI / 180; // 电影感视场角
+const SUN_R = 0.52;            // 太阳轨道半径（单位：5 万光年）
+const SUN_TH = 0.32;           // 太阳所在的银盘方位角（位于英仙臂与人马臂之间）
+const BAR_ANGLE = 0.62;        // 中央棒倾角
+const SPIRAL_K = 2.65;         // 对数螺旋卷绕系数（螺距角约 20.7°）
+const R0 = 0.18;
+
+const ARMS = [
+  { th0: BAR_ANGLE,                          w: 0.072, wgt: 1.00, len: 1.06 }, // 0 盾牌-半人马臂
+  { th0: BAR_ANGLE + Math.PI,                w: 0.072, wgt: 0.95, len: 1.06 }, // 1 英仙臂
+  { th0: BAR_ANGLE + Math.PI * 0.5 + 0.12,   w: 0.060, wgt: 0.72, len: 0.99 }, // 2 人马臂
+  { th0: BAR_ANGLE + Math.PI * 1.5 + 0.12,   w: 0.056, wgt: 0.62, len: 0.95 }, // 3 矩尺臂
+];
+const SPUR = { th0: SUN_TH + SPIRAL_K * Math.log(SUN_R / R0), w: 0.046, wgt: 0.30, len: 0.63, spur: true }; // 猎户臂（本地臂）
+const ARM_ALL = ARMS.concat([SPUR]);
+const ARM_CUM = (() => { let s = 0; return ARM_ALL.map(a => (s += a.wgt)); })();
+function armTheta(arm, r){ return arm.th0 - SPIRAL_K * Math.log(r / R0); }
+function pickArm(rng, includeSpur){
+  const useSpur = includeSpur !== false;
+  const total = useSpur ? ARM_CUM[ARM_ALL.length - 1] : ARM_CUM[ARMS.length - 1];
+  const x = rng.rand() * total;
+  const n = useSpur ? ARM_ALL.length : ARMS.length;
+  for(let i = 0; i < n; i++){ if(x <= ARM_CUM[i]) return ARM_ALL[i]; }
+  return ARMS[0];
+}
+function sampleAreaR(rng, rmin, rmax){ return Math.sqrt(rmin * rmin + rng.rand() * (rmax * rmax - rmin * rmin)); }
+function sampleGammaR(rng, rmin, rmax, scale){
+  for(let k = 0; k < 80; k++){
+    const r = -scale * (Math.log(1 - rng.rand()) + Math.log(1 - rng.rand()));
+    if(r >= rmin && r <= rmax) return r;
+  }
+  return (rmin + rmax) * 0.5;
+}
+function sampleArmR(rng, rmin, rmax, scale){
+  if(rng.rand() < 0.38) return sampleAreaR(rng, rmin, rmax);
+  return sampleGammaR(rng, rmin, rmax, scale || 0.30);
+}
+
+/* ================================================================
+   2. 粒子数据缓冲与星系生成
+   ================================================================ */
+function Buf(cap){ this.a = new Float32Array(cap * 8); this.n = 0; this.cap = cap; }
+Buf.prototype.push = function(x, y, z, r, g, b, size, seed){
+  if(this.n >= this.cap) return;
+  const i = this.n * 8;
+  this.a[i] = x; this.a[i + 1] = y; this.a[i + 2] = z;
+  this.a[i + 3] = r; this.a[i + 4] = g; this.a[i + 5] = b;
+  this.a[i + 6] = size; this.a[i + 7] = seed;
+  this.n++;
+};
+
+function buildGalaxy(){
+  const rng = makeRng(20261219);
+  const stars = new Buf(420000);
+  const glow = new Buf(1600);
+  const dust = new Buf(7000);
+  const nebula = new Buf(3200);
+  const counts = {};
+  let startN;
+
+  function pushStar(x, y, z, temp, bright, size){
+    const c = tempRGB(temp), jit = rng.range(0.88, 1.12);
+    stars.push(x, y, z, c[0] * bright * jit, c[1] * bright * jit, c[2] * bright * jit, size, rng.rand());
+  }
+
+  /* ---- 2.1 中央核球 ---- */
+  startN = stars.n;
+  for(let i = 0; i < 33000; i++){
+    const r = 0.012 + Math.abs(rng.gauss()) * 0.058 + Math.pow(rng.rand(), 3) * 0.17;
+    const cosT = rng.range(-1, 1), sinT = Math.sqrt(Math.max(0, 1 - cosT * cosT)), phi = rng.rand() * TAU;
+    pushStar(r * sinT * Math.cos(phi) * 1.12, r * cosT * 0.60, r * sinT * Math.sin(phi),
+      rng.range(3200, 5600), rng.range(0.095, 0.23), rng.range(0.0026, 0.0046));
+  }
+  for(let i = 0; i < 2400; i++){
+    const r = Math.abs(rng.gauss()) * 0.085 + 0.004;
+    const cosT = rng.range(-1, 1), sinT = Math.sqrt(Math.max(0, 1 - cosT * cosT)), phi = rng.rand() * TAU;
+    pushStar(r * sinT * Math.cos(phi) * 1.10, r * cosT * 0.62, r * sinT * Math.sin(phi),
+      rng.range(4000, 6800), rng.range(0.26, 0.52), rng.range(0.0034, 0.0060));
+  }
+  counts.bulge = stars.n - startN;
+
+  /* ---- 2.2 中央棒（盒状/花生形） ---- */
+  startN = stars.n;
+  const cB = Math.cos(BAR_ANGLE), sB = Math.sin(BAR_ANGLE);
+  for(let i = 0; i < 32000; i++){
+    let x = rng.gauss() * 0.135;
+    if(Math.abs(x) > 0.36) x = Math.sign(x) * 0.36;
+    const thick = 0.72 + 0.95 * Math.min(1, Math.abs(x) / 0.15);
+    const y = rng.gauss() * 0.028 * thick;
+    const z = rng.gauss() * 0.036;
+    pushStar(x * cB - z * sB, y, x * sB + z * cB,
+      rng.range(3600, 5800), rng.range(0.15, 0.36), rng.range(0.0026, 0.0046));
+  }
+  for(let i = 0; i < 1500; i++){
+    const x = clamp(rng.gauss() * 0.13, -0.33, 0.33);
+    const y = rng.gauss() * 0.020, z = rng.gauss() * 0.018;
+    pushStar(x * cB - z * sB, y, x * sB + z * cB,
+      rng.range(4100, 6400), rng.range(0.40, 0.78), rng.range(0.0040, 0.0070));
+  }
+  for(let i = 0; i < 1300; i++){       // 棒脊亮星（让中央棒在俯视与侧视中清晰可辨）
+    const x = rng.range(-0.31, 0.31);
+    const y = rng.gauss() * 0.013, z = rng.gauss() * 0.015;
+    pushStar(x * cB - z * sB, y, x * sB + z * cB,
+      rng.range(3900, 5600), rng.range(0.28, 0.54), rng.range(0.0034, 0.0054));
+  }
+  counts.bar = stars.n - startN;
+
+  /* ---- 2.3 旋臂主体 ---- */
+  startN = stars.n;
+  for(let i = 0; i < 84000; i++){
+    const arm = pickArm(rng, true);
+    const r = sampleArmR(rng, 0.235, arm.len);
+    const S = arm.w * (0.74 + 0.55 * r) + 0.009;
+    const k = rng.rand();
+    let dth, temp, bright, size, ys;
+    if(k < 0.44){          // 年轻蓝白星
+      dth = rng.gauss() * S * 0.48 / r; temp = rng.range(9000, 20000); bright = rng.range(0.40, 0.76); size = rng.range(0.0038, 0.0068); ys = 0.0085 * (0.55 + r);
+    } else if(k < 0.51){   // 蓝巨星
+      dth = rng.gauss() * S * 0.44 / r; temp = rng.range(13000, 26000); bright = rng.range(0.64, 1.06); size = rng.range(0.0062, 0.0108); ys = 0.0075 * (0.55 + r);
+    } else if(k < 0.80){   // 旋臂中的年老恒星
+      dth = rng.gauss() * S / r; temp = rng.range(5200, 6700); bright = rng.range(0.15, 0.31); size = rng.range(0.0028, 0.0044); ys = 0.019 * (0.6 + r);
+    } else if(k < 0.92){   // 金色恒星
+      dth = rng.gauss() * S * 1.12 / r; temp = rng.range(3600, 4800); bright = rng.range(0.16, 0.32); size = rng.range(0.0030, 0.0050); ys = 0.023 * (0.6 + r);
+    } else {               // 红巨星
+      dth = rng.gauss() * S * 1.12 / r; temp = rng.range(3000, 4200); bright = rng.range(0.42, 0.72); size = rng.range(0.0055, 0.0092); ys = 0.024 * (0.6 + r);
+    }
+    const th = armTheta(arm, r) + dth;
+    pushStar(Math.cos(th) * r, rng.gauss() * ys, Math.sin(th) * r, temp, bright, size);
+  }
+  counts.arms = stars.n - startN;
+
+  /* ---- 2.4 OB 星协 & 电离氢区（旋臂上的蓝色星团与粉色星云结） ---- */
+  startN = stars.n;
+  function addCluster(arm, r){
+    const th = armTheta(arm, r) + rng.gauss() * arm.w * 0.35 / r;
+    const cx = Math.cos(th) * r, cz = Math.sin(th) * r, cy = rng.gauss() * 0.006;
+    const members = rng.int(14, 30);
+    const sigma = rng.range(0.012, 0.026);
+    for(let m = 0; m < members; m++){
+      pushStar(cx + rng.gauss() * sigma, cy + rng.gauss() * 0.007, cz + rng.gauss() * sigma * 1.2,
+        rng.range(11000, 26000), rng.range(0.40, 0.74), rng.range(0.0032, 0.0058));
+    }
+    const pk = rng.rand();
+    const pR = 1.0, pG = pk < 0.5 ? 0.14 : 0.20, pB = pk < 0.5 ? 0.32 : 0.46;
+    if(rng.rand() < 0.85){
+      const i1 = rng.range(0.20, 0.36);
+      nebula.push(cx + rng.gauss() * 0.008, cy + rng.gauss() * 0.004, cz + rng.gauss() * 0.008,
+        pR * i1, pG * i1, pB * i1, rng.range(0.034, 0.068), rng.rand());
+    }
+    if(rng.rand() < 0.45){
+      const i2 = rng.range(0.13, 0.22);
+      nebula.push(cx + rng.gauss() * 0.012, cy, cz + rng.gauss() * 0.012,
+        0.20 * i2, 0.46 * i2, 1.0 * i2, rng.range(0.04, 0.078), rng.rand());
+    }
+  }
+  for(const arm of ARMS){
+    const nC = Math.round(60 * arm.wgt);
+    for(let i = 0; i < nC; i++) addCluster(arm, sampleArmR(rng, 0.25, arm.len * 0.97));
+  }
+  for(let i = 0; i < 16; i++) addCluster(SPUR, sampleArmR(rng, 0.44, 0.62, 0.12));
+  counts.ob = stars.n - startN;
+
+  /* ---- 2.5 盘面背景星场 ---- */
+  startN = stars.n;
+  for(let i = 0; i < 60000; i++){
+    const r = sampleGammaR(rng, 0.04, 1.20, 0.31);
+    const th = rng.rand() * TAU;
+    const t = rng.rand();
+    let temp, bright = rng.range(0.13, 0.30), size = rng.range(0.0026, 0.0044);
+    if(t < 0.40){ temp = rng.range(5200, 6800); }
+    else if(t < 0.72){ temp = rng.range(6400, 8600); }
+    else if(t < 0.86){ temp = rng.range(3600, 4600); bright *= 1.05; size *= 1.08; }
+    else { temp = rng.range(9000, 14000); bright *= 1.15; }
+    pushStar(Math.cos(th) * r, rng.gauss() * 0.022 * (1 - 0.3 * Math.min(r, 1)), Math.sin(th) * r, temp, bright, size);
+  }
+  counts.disk = stars.n - startN;
+
+  /* ---- 2.6 银晕 & 球状星团 ---- */
+  startN = stars.n;
+  for(let i = 0; i < 3600; i++){
+    const r = 0.06 + Math.abs(rng.gauss()) * 0.52;
+    if(r > 1.65) continue;
+    const cosT = rng.range(-1, 1), sinT = Math.sqrt(Math.max(0, 1 - cosT * cosT)), phi = rng.rand() * TAU;
+    pushStar(r * sinT * Math.cos(phi), r * cosT * 0.82, r * sinT * Math.sin(phi),
+      rng.range(4100, 6800), rng.range(0.14, 0.30), rng.range(0.0026, 0.0042));
+  }
+  for(let i = 0; i < 22; i++){
+    const r = rng.range(0.34, 1.45);
+    const cosT = rng.range(-0.9, 0.9), sinT = Math.sqrt(1 - cosT * cosT), phi = rng.rand() * TAU;
+    const cx = r * sinT * Math.cos(phi), cy = r * cosT * 0.8, cz = r * sinT * Math.sin(phi);
+    const members = rng.int(46, 72), sig = rng.range(0.006, 0.010) * (1 + 0.25 * r);
+    for(let m = 0; m < members; m++){
+      pushStar(cx + rng.gauss() * sig, cy + rng.gauss() * sig, cz + rng.gauss() * sig,
+        rng.range(4700, 6600), rng.range(0.18, 0.40), rng.range(0.0026, 0.0040));
+    }
+    const gi = 0.018 + rng.rand() * 0.020;
+    glow.push(cx, cy, cz, 1.0 * gi, 0.84 * gi, 0.62 * gi, sig * 3.8, rng.rand());
+  }
+  counts.halo = stars.n - startN;
+
+  /* ---- 2.7 尘埃带（旋臂内缘的暗尘埃） ---- */
+  for(let i = 0; i < 6300; i++){
+    const arm = pickArm(rng, true);
+    let r, th;
+    if(rng.rand() < 0.84){
+      r = sampleArmR(rng, 0.27, arm.len * 0.99, 0.28);
+      const off = (0.028 + rng.rand() * 0.044) + rng.gauss() * 0.013;
+      th = armTheta(arm, r) + off / r;
+    } else {
+      r = sampleArmR(rng, 0.27, arm.len * 0.98, 0.30);
+      th = armTheta(arm, r) + rng.gauss() * arm.w * 1.8 / r + 0.08 / r;
+    }
+    const v = rng.range(0.55, 1.0);
+    dust.push(Math.cos(th) * r, rng.gauss() * 0.0045, Math.sin(th) * r,
+      0.060 * v, 0.032 * v, 0.018 * v, rng.range(0.026, 0.060) * (0.82 + 0.45 * r), rng.rand());
+  }
+
+  /* ---- 2.8 弥漫星云 ---- */
+  for(let i = 0; i < 150; i++){        // 电离氢云（粉红）
+    const arm = pickArm(rng, true);
+    const r = sampleArmR(rng, 0.24, arm.len * 0.96);
+    const th = armTheta(arm, r) + rng.gauss() * arm.w * 0.85 / r;
+    const inten = rng.range(0.10, 0.20);
+    nebula.push(Math.cos(th) * r, rng.gauss() * 0.010, Math.sin(th) * r,
+      inten, inten * rng.range(0.14, 0.26), inten * rng.range(0.26, 0.40), rng.range(0.052, 0.10), rng.rand());
+  }
+  for(let i = 0; i < 110; i++){        // 反射星云（幽蓝）
+    const arm = pickArm(rng, true);
+    const r = sampleArmR(rng, 0.25, arm.len * 0.95);
+    const th = armTheta(arm, r) + rng.gauss() * arm.w * 0.9 / r;
+    const inten = rng.range(0.09, 0.155);
+    nebula.push(Math.cos(th) * r, rng.gauss() * 0.010, Math.sin(th) * r,
+      inten * 0.20, inten * 0.46, inten, rng.range(0.052, 0.10), rng.rand());
+  }
+  for(let i = 0; i < 70; i++){         // 外缘青色云
+    const arm = pickArm(rng, true);
+    const r = rng.range(0.62, 1.05);
+    const th = armTheta(arm, r) + rng.gauss() * arm.w * 1.0 / r;
+    const inten = rng.range(0.08, 0.14);
+    nebula.push(Math.cos(th) * r, rng.gauss() * 0.012, Math.sin(th) * r,
+      inten * 0.12, inten * 0.56, inten * 0.82, rng.range(0.06, 0.115), rng.rand());
+  }
+  for(let i = 0; i < 22; i++){         // 核区暖云
+    const r = Math.abs(rng.gauss()) * 0.16 + 0.01;
+    const th = rng.rand() * TAU;
+    const inten = rng.range(0.030, 0.055);
+    nebula.push(Math.cos(th) * r * 1.15, rng.gauss() * 0.02, Math.sin(th) * r,
+      inten, inten * 0.60, inten * 0.30, rng.range(0.06, 0.11), rng.rand());
+  }
+
+  /* ---- 2.9 弥漫柔光（暖色核区使用负种子，侧视时会被额外提亮） ---- */
+  for(let i = 0; i < 20; i++){         // 核心柔光
+    const r = Math.abs(rng.gauss()) * 0.04, th = rng.rand() * TAU;
+    const gi = rng.range(0.010, 0.019);
+    glow.push(Math.cos(th) * r, rng.gauss() * 0.016, Math.sin(th) * r, gi, gi * 0.68, gi * 0.38, rng.range(0.30, 0.50), -(0.6 + 0.4 * rng.rand()));
+  }
+  for(let i = 0; i < 28; i++){         // 核球暖光（立体，侧视时呈现金色核球）
+    const r = Math.abs(rng.gauss()) * 0.085 + 0.01, th = rng.rand() * TAU;
+    const gi = rng.range(0.022, 0.036);
+    glow.push(Math.cos(th) * r, rng.gauss() * 0.052, Math.sin(th) * r, gi, gi * 0.68, gi * 0.38, rng.range(0.20, 0.34), -(0.6 + 0.4 * rng.rand()));
+  }
+  for(let i = 0; i < 12; i++){         // 核球穹顶（大尺度暖晕，拉开核球高度）
+    const r = Math.abs(rng.gauss()) * 0.05, th = rng.rand() * TAU;
+    const gi = rng.range(0.015, 0.025);
+    glow.push(Math.cos(th) * r, rng.gauss() * 0.050, Math.sin(th) * r, gi, gi * 0.66, gi * 0.36, rng.range(0.24, 0.38), -(0.6 + 0.4 * rng.rand()));
+  }
+  for(let i = 0; i < 26; i++){         // 内盘暖光
+    const r = Math.abs(rng.gauss()) * 0.11 + 0.02, th = rng.rand() * TAU;
+    const gi = rng.range(0.007, 0.013);
+    glow.push(Math.cos(th) * r * 1.15, rng.gauss() * 0.022, Math.sin(th) * r, gi, gi * 0.74, gi * 0.46, rng.range(0.18, 0.32), -(0.6 + 0.4 * rng.rand()));
+  }
+  for(let i = 0; i < 36; i++){         // 棒柔光
+    const x = clamp(rng.gauss() * 0.155, -0.28, 0.28), z = rng.gauss() * 0.030, y = rng.gauss() * 0.016;
+    const gi = rng.range(0.008, 0.014);
+    glow.push(x * cB - z * sB, y, x * sB + z * cB, gi, gi * 0.76, gi * 0.48, rng.range(0.10, 0.20), -(0.6 + 0.4 * rng.rand()));
+  }
+  for(let s = -1; s <= 1; s += 2){      // 棒两端亮结
+    for(let i = 0; i < 6; i++){
+      const x = s * (0.245 + rng.gauss() * 0.022), z = rng.gauss() * 0.024, y = rng.gauss() * 0.012;
+      const gi = rng.range(0.012, 0.020);
+      glow.push(x * cB - z * sB, y, x * sB + z * cB, gi, gi * 0.76, gi * 0.48, rng.range(0.08, 0.14), -(0.6 + 0.4 * rng.rand()));
+    }
+  }
+  for(let i = 0; i < 700; i++){        // 旋臂柔光（冷蓝）
+    const arm = pickArm(rng, true);
+    const r = sampleArmR(rng, 0.23, arm.len * 0.98);
+    const th = armTheta(arm, r) + rng.gauss() * arm.w * 0.70 / r;
+    const gi = rng.range(0.010, 0.022);
+    glow.push(Math.cos(th) * r, rng.gauss() * 0.008, Math.sin(th) * r,
+      gi * rng.range(0.40, 0.62), gi * rng.range(0.58, 0.80), gi * 1.05, rng.range(0.14, 0.34), rng.rand());
+  }
+  for(let i = 0; i < 130; i++){        // 旋臂外晕（更宽更柔）
+    const arm = pickArm(rng, true);
+    const r = sampleArmR(rng, 0.22, arm.len * 0.98);
+    const th = armTheta(arm, r) + rng.gauss() * arm.w * 1.5 / r;
+    const gi = rng.range(0.005, 0.011);
+    glow.push(Math.cos(th) * r, rng.gauss() * 0.012, Math.sin(th) * r,
+      gi * 0.42, gi * 0.60, gi, rng.range(0.30, 0.55), rng.rand());
+  }
+  for(let i = 0; i < 100; i++){        // 盘面大范围微光
+    const r = sampleGammaR(rng, 0.25, 1.05, 0.34);
+    const th = rng.rand() * TAU;
+    const gi = rng.range(0.0035, 0.007);
+    glow.push(Math.cos(th) * r, 0, Math.sin(th) * r, gi * 0.60, gi * 0.72, gi * 0.95, rng.range(0.34, 0.68), rng.rand());
+  }
+
+  counts.total = stars.n;
+  counts.glow = glow.n; counts.dust = dust.n; counts.nebula = nebula.n;
+  return { stars, glow, dust, nebula, counts };
+}
+
+/* ================================================================
+   3. 着色器
+   ================================================================ */
+const STAR_VS = `#version 300 es
+precision highp float;
+layout(location=0) in vec3 aPos;
+layout(location=1) in vec3 aCol;
+layout(location=2) in vec2 aMeta;
+uniform vec3 uCamPos, uRight, uUp, uFwd;
+uniform float uTan, uAspect, uPixPerUnit, uTime, uSpin, uMaxPoint, uClose;
+out vec3 vCol;
+out float vSeed;
+out float vSpike;
+void main(){
+  vec2 p = aPos.xz;
+  float rad = length(p);
+  float ang = uTime * uSpin;
+  ang += 0.007 * sin(uTime * 0.40 + rad * 20.0 + aMeta.y * 6.2831) * smoothstep(0.06, 0.55, rad);
+  float ca = cos(ang), sa = sin(ang);
+  vec3 wp = vec3(p.x * ca - p.y * sa, aPos.y, p.x * sa + p.y * ca);
+  vec3 v = wp - uCamPos;
+  float z = dot(v, uFwd);
+  if(z < 0.015){
+    gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+    gl_PointSize = 0.0;
+    vCol = vec3(0.0); vSeed = 0.0; vSpike = 0.0;
+    return;
+  }
+  float sx = dot(v, uRight) / (z * uTan * uAspect);
+  float sy = dot(v, uUp) / (z * uTan);
+  gl_Position = vec4(sx, sy, 0.0, 1.0);
+  float raw = aMeta.x * uPixPerUnit / z;
+  float ps = clamp(raw, 1.15, min(64.0, uMaxPoint));
+  gl_PointSize = ps;
+  float tw = 0.88 + 0.12 * sin(uTime * (0.85 + aMeta.y * 2.4) + aMeta.y * 61.0);
+  float fade = smoothstep(0.015, 0.055, z) * clamp(raw / 1.15, 0.22, 1.0);
+  float coreStar = 1.0 - smoothstep(0.28, 0.46, rad);       // 核球与棒区恒星
+  float sg = 1.0 - uClose * 0.72 * coreStar;                // 近景时收敛核区星海叠加，避免中心烧成纯白
+  vCol = aCol * tw * fade * sg;
+  vSeed = aMeta.y;
+  vSpike = smoothstep(4.5, 9.5, ps) * smoothstep(0.0075, 0.013, aMeta.x);
+}`;
+
+const STAR_FS = `#version 300 es
+precision highp float;
+in vec3 vCol;
+in float vSeed;
+in float vSpike;
+out vec4 o;
+void main(){
+  vec2 p = gl_PointCoord * 2.0 - 1.0;
+  float r2 = dot(p, p);
+  if(r2 > 1.0) discard;
+  float e = 1.0 - r2;
+  float e2 = e * e;
+  float core = e2 * e2 * e2;
+  float halo = pow(e, 1.7) * 0.42;
+  float a = core + halo;
+  if(vSpike > 0.001){
+    float ax = abs(p.x), ay = abs(p.y);
+    float s1 = exp(-ax * 15.0 - ay * ay * 75.0);
+    float s2 = exp(-ay * 15.0 - ax * ax * 75.0);
+    float dx = abs(p.x + p.y), dy = abs(p.x - p.y);
+    float s3 = exp(-dx * 24.0 - dy * dy * 95.0) * 0.35;
+    float s4 = exp(-dy * 24.0 - dx * dx * 95.0) * 0.35;
+    a += (s1 + s2 + s3 + s4) * vSpike * 0.55 * sqrt(e);
+  }
+  float mx = max(vCol.r, max(vCol.g, vCol.b));
+  vec3 c = mix(vCol, vec3(mx), 0.22 * core);
+  o = vec4(c * a, 1.0);
+}`;
+
+const SOFT_VS = `#version 300 es
+precision highp float;
+layout(location=0) in vec3 aPos;
+layout(location=1) in vec3 aCol;
+layout(location=2) in vec2 aMeta;
+uniform vec3 uCamPos, uRight, uUp, uFwd;
+uniform float uTan, uAspect, uPixPerUnit, uTime, uSpin, uMaxPoint;
+out vec3 vCol;
+out float vSeed;
+void main(){
+  vec2 p = aPos.xz;
+  float ang = uTime * uSpin;
+  float ca = cos(ang), sa = sin(ang);
+  vec3 wp = vec3(p.x * ca - p.y * sa, aPos.y, p.x * sa + p.y * ca);
+  vec3 v = wp - uCamPos;
+  float z = dot(v, uFwd);
+  if(z < 0.02){
+    gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+    gl_PointSize = 0.0;
+    vCol = vec3(0.0); vSeed = 0.0;
+    return;
+  }
+  float sx = dot(v, uRight) / (z * uTan * uAspect);
+  float sy = dot(v, uUp) / (z * uTan);
+  gl_Position = vec4(sx, sy, 0.0, 1.0);
+  float raw = aMeta.x * uPixPerUnit / z;
+  gl_PointSize = clamp(raw, 1.0, min(560.0, uMaxPoint));
+  float fade = smoothstep(0.02, 0.07, z) * smoothstep(0.0, 0.2, raw);
+  fade *= 1.0 - smoothstep(300.0, 560.0, raw);   // 贴近镜头的巨型光斑淡出，避免近景糊成一片白
+  vCol = aCol * fade;
+  vSeed = aMeta.y;
+}`;
+
+const GLOW_FS = `#version 300 es
+precision highp float;
+in vec3 vCol;
+in float vSeed;
+uniform vec2 uView;   // x: 侧视程度(0..1)  y: 近景程度(0..1)
+out vec4 o;
+void main(){
+  vec2 p = gl_PointCoord * 2.0 - 1.0;
+  float r2 = dot(p, p);
+  if(r2 > 1.0) discard;
+  float g = exp(-r2 * 4.2) * (1.0 - smoothstep(0.55, 1.0, r2));
+  float warm = step(vSeed, -0.5);                   // 负种子 = 核球/棒暖光
+  float gain = mix(1.0 - 0.44 * uView.x, 1.0 + 0.55 * uView.x, warm);
+  gain *= mix(1.0, 0.50, uView.y);
+  o = vec4(vCol * g * gain, 1.0);
+}`;
+
+const NOISE_GLSL = `
+float hash21(vec2 p){ p = fract(p * vec2(123.34, 345.45)); p += dot(p, p + 34.345); return fract(p.x * p.y); }
+float vnoise(vec2 p){
+  vec2 i = floor(p), f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  float a = hash21(i), b = hash21(i + vec2(1.0, 0.0)), c = hash21(i + vec2(0.0, 1.0)), d = hash21(i + vec2(1.0, 1.0));
+  return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+}
+float fbmn(vec2 p){
+  float v = 0.0, a = 0.52;
+  mat2 m = mat2(1.6, 1.2, -1.2, 1.6);
+  for(int i = 0; i < 4; i++){ v += a * vnoise(p); p = m * p; a *= 0.5; }
+  return v;
+}`;
+
+const NEB_FS = `#version 300 es
+precision highp float;
+in vec3 vCol;
+in float vSeed;
+uniform vec2 uView;   // x: 侧视程度  y: 近景程度
+out vec4 o;
+${NOISE_GLSL}
+void main(){
+  vec2 p = gl_PointCoord * 2.0 - 1.0;
+  float r = length(p);
+  if(r > 1.0) discard;
+  float ang = vSeed * 6.2831;
+  float ca = cos(ang), sa = sin(ang);
+  vec2 q = vec2(p.x * ca - p.y * sa, p.x * sa + p.y * ca);
+  float warp = fbmn(q * 1.7 + vSeed * 11.0);
+  vec2 q2 = q + (warp - 0.5) * 0.95;
+  float n1 = fbmn(q2 * 2.6 + vSeed * 37.0);
+  float n2 = fbmn(q2 * 5.8 - vSeed * 23.0 + 5.2);
+  float n3 = fbmn(q2 * 11.5 + vSeed * 53.0 + 9.1);
+  float n = n1 * 0.50 + n2 * 0.31 + n3 * 0.19;
+  float env = smoothstep(1.0, 0.05, r);
+  env *= env;
+  float cloud = smoothstep(0.31, 0.63, n);
+  float wisp = 0.45 + 0.55 * smoothstep(0.28, 0.72, n2 * 0.55 + n3 * 0.45);
+  float a = env * (0.07 + 0.93 * cloud) * wisp * 1.62;
+  vec3 c = vCol;
+  c.g *= mix(1.0, 0.72, uView.x);                     // 侧视时残留星云转为深玫红，避免荧光粉
+  c.b *= mix(1.0, 0.70, uView.x);
+  a *= (1.0 - 0.84 * uView.x) * (1.0 - 0.32 * uView.y);
+  o = vec4(c * a, 1.0);
+}`;
+
+const DUST_FS = `#version 300 es
+precision highp float;
+in vec3 vCol;
+in float vSeed;
+uniform float uStrength;
+out vec4 o;
+${NOISE_GLSL}
+void main(){
+  vec2 p = gl_PointCoord * 2.0 - 1.0;
+  float r = length(p);
+  if(r > 1.0) discard;
+  float ang = vSeed * 6.2831;
+  float ca = cos(ang), sa = sin(ang);
+  vec2 q = vec2(p.x * ca - p.y * sa, p.x * sa + p.y * ca);
+  float n1 = fbmn(q * 2.4 + vSeed * 31.0);
+  float n2 = fbmn(q * 5.2 - vSeed * 19.0 + 2.7);
+  float edge = smoothstep(1.0, 0.10, r + (n1 - 0.5) * 0.42);
+  float a = edge * (0.50 + 1.35 * n1 * n2) * (1.0 - smoothstep(0.88, 1.0, r));
+  o = vec4(vCol, clamp(a, 0.0, 1.0) * uStrength);
+}`;
+
+/* ---- 太阳公转轨道环（细金线，叠加在星盘上） ---- */
+const ORBIT_VS = `#version 300 es
+precision highp float;
+layout(location=0) in vec3 aPos;
+uniform vec3 uCamPos, uRight, uUp, uFwd;
+uniform float uTan, uAspect, uTime, uSpin, uOrbit;
+out float vA;
+void main(){
+  float ang = uTime * uSpin;
+  float ca = cos(ang), sa = sin(ang);
+  vec3 wp = vec3(aPos.x * ca - aPos.z * sa, aPos.y, aPos.x * sa + aPos.z * ca);
+  vec3 v = wp - uCamPos;
+  float z = dot(v, uFwd);
+  if(z < 0.02){ gl_Position = vec4(2.0, 2.0, 2.0, 1.0); vA = 0.0; return; }
+  gl_Position = vec4(dot(v, uRight) / (z * uTan * uAspect), dot(v, uUp) / (z * uTan), 0.0, 1.0);
+  float flow = 0.78 + 0.22 * sin(uTime * 1.4 + atan(aPos.z, aPos.x) * 5.0);
+  vA = uOrbit * flow;
+}`;
+const ORBIT_FS = `#version 300 es
+precision highp float;
+in float vA;
+out vec4 o;
+void main(){
+  o = vec4(vec3(1.0, 0.80, 0.50) * vA, 1.0);
+}`;
+
+const SKY_VS = `#version 300 es
+out vec2 vUv;
+void main(){
+  vec2 p = vec2(float((gl_VertexID << 1) & 2), float(gl_VertexID & 2));
+  vUv = p;
+  gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0);
+}`;
+
+const SKY_FS = `#version 300 es
+precision highp float;
+uniform vec3 uRight, uUp, uFwd;
+uniform float uTan, uAspect, uTime, uSky;
+in vec2 vUv;
+out vec4 o;
+float hash13(vec3 p){ p = fract(p * 0.1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }
+vec3 hash33(vec3 p){ p = fract(p * vec3(0.1031, 0.1030, 0.0973)); p += dot(p, p.yxz + 33.33); return fract((p.xxy + p.yxx) * p.zyx); }
+float vnoise2(vec2 p){
+  vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+  float a = hash13(vec3(i, 0.0)), b = hash13(vec3(i + vec2(1.0, 0.0), 0.0));
+  float c = hash13(vec3(i + vec2(0.0, 1.0), 0.0)), d = hash13(vec3(i + vec2(1.0, 1.0), 0.0));
+  return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+}
+float fbm2(vec2 p){
+  float v = 0.0, a = 0.5;
+  for(int i = 0; i < 4; i++){ v += a * vnoise2(p); p = mat2(1.6, 1.2, -1.2, 1.6) * p; a *= 0.5; }
+  return v;
+}
+vec3 starField(vec3 dir){
+  vec3 acc = vec3(0.0);
+  for(int k = 0; k < 3; k++){
+    float sc   = (k == 0) ? 64.0  : ((k == 1) ? 122.0 : 210.0);
+    float rad  = (k == 0) ? 0.115 : ((k == 1) ? 0.095 : 0.078);
+    float amp  = (k == 0) ? 0.26  : ((k == 1) ? 0.48  : 0.90);
+    float dens = (k == 0) ? 0.56  : ((k == 1) ? 0.34  : 0.18);
+    vec3 q = dir * sc;
+    vec3 cell = floor(q);
+    vec3 f = fract(q) - 0.5;
+    vec3 rnd = hash33(cell + float(k) * 19.13);
+    if(rnd.z < dens){
+      vec2 off = (rnd.xy - 0.5) * 0.55;
+      float d = length(f.xy - off);
+      float core = max(0.0, 1.0 - d / (rad * 0.42));
+      float glow = max(0.0, 1.0 - d / rad);
+      float b = core * core * core * core * 1.6 + glow * glow * glow * 0.34;
+      float mag = pow(hash13(cell * 1.73 + float(k) * 3.1), 2.4);
+      float tw = 0.80 + 0.20 * sin(uTime * (0.8 + rnd.y * 3.2) + rnd.x * 55.0);
+      vec3 tint = mix(vec3(0.70, 0.82, 1.0), vec3(1.0, 0.84, 0.64), smoothstep(0.25, 0.9, rnd.y));
+      acc += tint * b * (0.35 + 0.65 * mag) * amp * tw;
+    }
+  }
+  return acc;
+}
+vec3 farGalaxy(vec3 dir, vec3 e1, vec3 e2, float a, float b, vec3 col){
+  float x = dot(dir, e1) / a, y = dot(dir, e2) / b;
+  float e = length(vec2(x, y));
+  float disc = max(0.0, 1.0 - e);
+  float core = exp(-e * e * 9.0);
+  float arms = 0.70 + 0.30 * sin(atan(y, x + 1e-5) * 2.0 + e * 16.0);
+  return col * (core * 0.85 + disc * disc * disc * 0.5 * arms);
+}
+vec3 satGlow(vec3 dir, vec3 c, float rx, float ry, vec3 col, float seed){
+  vec3 e1 = normalize(cross(c, vec3(0.0, 1.0, 0.0)));
+  vec3 e2 = normalize(cross(c, e1));
+  float x = dot(dir, e1) / rx, y = dot(dir, e2) / ry;
+  float e = length(vec2(x, y));
+  float body = max(0.0, 1.0 - e);
+  float clump = 0.62 + 0.38 * fbm2(vec2(x * 3.2 + seed, y * 3.2));
+  return col * pow(body, 2.6) * clump;
+}
+void main(){
+  vec2 ndc = vUv * 2.0 - 1.0;
+  vec3 dir = normalize(uFwd + uRight * (ndc.x * uTan * uAspect) + uUp * (ndc.y * uTan));
+  vec3 col = starField(dir) * uSky;
+  float n1 = fbm2(dir.xz * 2.1 + dir.y * 1.7 + 3.0);
+  float n2 = fbm2(dir.yz * 3.3 + dir.x * 1.1 - 2.0);
+  vec3 neb = mix(vec3(0.030, 0.052, 0.15), vec3(0.09, 0.04, 0.13), smoothstep(0.32, 0.78, n2));
+  col += neb * smoothstep(0.42, 0.86, n1) * 0.11 * uSky;
+  vec3 c1 = normalize(vec3(0.62, 0.50, 0.60));
+  vec3 e1a = normalize(cross(c1, vec3(0.0, 1.0, 0.0)));
+  vec3 e1b = normalize(cross(c1, e1a));
+  col += farGalaxy(dir, e1a, e1b, 0.036, 0.013, vec3(0.70, 0.80, 1.0)) * 0.60 * uSky;
+  vec3 c2 = normalize(vec3(-0.62, 0.55, -0.56));
+  vec3 e2a = normalize(cross(c2, vec3(0.0, 1.0, 0.0)));
+  vec3 e2b = normalize(cross(c2, e2a));
+  col += farGalaxy(dir, e2a, e2b, 0.022, 0.032, vec3(1.0, 0.82, 0.6)) * 0.45 * uSky;
+  /* 两团若隐若现的卫星星系（类似大、小麦哲伦云的远景） */
+  vec3 c3 = normalize(vec3(-0.56, -0.46, 0.69));
+  vec3 c4 = normalize(vec3(-0.68, -0.53, 0.51));
+  col += satGlow(dir, c3, 0.094, 0.047, vec3(0.72, 0.82, 1.0), 1.7) * 0.25 * uSky;
+  col += satGlow(dir, c4, 0.048, 0.030, vec3(0.86, 0.90, 1.0), 5.3) * 0.20 * uSky;
+  o = vec4(col, 1.0);
+}`;
+
+const DOWN_FS = `#version 300 es
+precision highp float;
+uniform sampler2D uTex;
+uniform vec2 uTexel;
+uniform int uFirst;
+uniform float uThreshold, uKnee, uClamp;
+in vec2 vUv;
+out vec4 o;
+vec3 tap(vec2 off){
+  vec3 c = texture(uTex, vUv + off * uTexel).rgb;
+  if(uFirst == 1){
+    c = min(c, vec3(uClamp));
+    float br = max(c.r, max(c.g, c.b));
+    float soft = clamp(br - uThreshold + uKnee, 0.0, 2.0 * uKnee);
+    soft = soft * soft / (4.0 * uKnee + 1e-4);
+    float contrib = max(soft, br - uThreshold) / max(br, 1e-4);
+    c *= contrib;
+  }
+  return c;
+}
+void main(){
+  vec3 a = tap(vec2(-2.0, 2.0)); vec3 b = tap(vec2(0.0, 2.0)); vec3 c = tap(vec2(2.0, 2.0));
+  vec3 d = tap(vec2(-2.0, 0.0)); vec3 e = tap(vec2(0.0, 0.0)); vec3 f = tap(vec2(2.0, 0.0));
+  vec3 g = tap(vec2(-2.0, -2.0)); vec3 h = tap(vec2(0.0, -2.0)); vec3 i = tap(vec2(2.0, -2.0));
+  vec3 j = tap(vec2(-1.0, 1.0)); vec3 k = tap(vec2(1.0, 1.0)); vec3 l = tap(vec2(-1.0, -1.0)); vec3 m = tap(vec2(1.0, -1.0));
+  vec3 col = e * 0.125 + (a + c + g + i) * 0.03125 + (b + d + f + h) * 0.0625 + (j + k + l + m) * 0.125;
+  o = vec4(col, 1.0);
+}`;
+
+const UP_FS = `#version 300 es
+precision highp float;
+uniform sampler2D uTex;
+uniform vec2 uTexel;
+in vec2 vUv;
+out vec4 o;
+void main(){
+  vec3 col = texture(uTex, vUv).rgb * 4.0;
+  col += (texture(uTex, vUv + vec2(-1.0, 0.0) * uTexel).rgb + texture(uTex, vUv + vec2(1.0, 0.0) * uTexel).rgb
+        + texture(uTex, vUv + vec2(0.0, -1.0) * uTexel).rgb + texture(uTex, vUv + vec2(0.0, 1.0) * uTexel).rgb) * 2.0;
+  col += texture(uTex, vUv + vec2(-1.0, -1.0) * uTexel).rgb + texture(uTex, vUv + vec2(1.0, -1.0) * uTexel).rgb
+       + texture(uTex, vUv + vec2(-1.0, 1.0) * uTexel).rgb + texture(uTex, vUv + vec2(1.0, 1.0) * uTexel).rgb;
+  o = vec4(col / 16.0, 1.0);
+}`;
+
+const COMP_FS = `#version 300 es
+precision highp float;
+uniform sampler2D uScene, uBloom;
+uniform vec2 uRes;
+uniform float uTime, uBloomStrength, uExposure, uCA, uVignette, uGrain, uFade;
+in vec2 vUv;
+out vec4 o;
+vec3 aces(vec3 x){ return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0); }
+float hash12(vec2 p){ vec3 p3 = fract(vec3(p.xyx) * 0.1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
+float h11(float n){ return fract(sin(n * 127.1 + 311.7) * 43758.5453); }
+/* 偶发流星：两道不同周期的细长划痕，各自带渐隐拖尾 */
+vec3 meteor(vec2 uv, float t){
+  vec3 acc = vec3(0.0);
+  float asp = uRes.x / uRes.y;
+  vec2 p = vec2((uv.x - 0.5) * asp, uv.y - 0.5);
+  for(int k = 0; k < 2; k++){
+    float period = (k == 0) ? 9.0 : 15.0;
+    float cyc = t / period + float(k) * 0.41;
+    float id = floor(cyc);
+    float ph = fract(cyc) / 0.30;
+    if(ph > 1.0) continue;
+    float r1 = h11(id * 1.37 + float(k) * 17.0);
+    float r2 = h11(id * 2.71 + float(k) * 31.0 + 4.2);
+    float r3 = h11(id * 5.13 + float(k) * 7.7 + 9.1);
+    float dirx = (r3 > 0.5) ? 1.0 : -1.0;
+    vec2 dir = normalize(vec2(dirx * (0.55 + 0.35 * r1), -0.72));
+    float len = 0.44 + 0.20 * r2;
+    /* 以轨迹中点定位：整条流星从天空一侧划向另一侧，起点终点都在可见范围内 */
+    vec2 mid = vec2((r1 - 0.5) * asp * 0.66, 0.03 + 0.30 * (r2 - 0.35));
+    vec2 head = mid + dir * len * (ph - 0.5);
+    float tailLen = 0.15 + 0.08 * r1;
+    vec2 tail = head - dir * tailLen;
+    vec2 pa = p - tail, ba = head - tail;
+    float h = clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0);
+    float d = length(pa - ba * h);
+    float fadeIO = smoothstep(0.0, 0.14, ph) * (1.0 - smoothstep(0.72, 1.0, ph));
+    float streak = exp(-d * 260.0) * 0.9 + exp(-d * 60.0) * 0.20 + exp(-length(p - head) * 130.0) * 0.5;
+    vec3 mc = mix(vec3(1.0, 0.84, 0.64), vec3(0.80, 0.92, 1.0), r2);
+    acc += mc * streak * (h * h * h) * fadeIO * ((k == 0) ? 1.0 : 0.62);
+  }
+  return acc;
+}
+void main(){
+  vec2 uv = vUv;
+  vec2 c = uv - 0.5;
+  float r2 = dot(c, c);
+  vec2 ca = c * r2 * uCA;
+  vec3 col;
+  col.r = texture(uScene, uv + ca).r;
+  col.g = texture(uScene, uv).g;
+  col.b = texture(uScene, uv - ca).b;
+  vec3 bloom = texture(uBloom, uv).rgb;
+  col += bloom * uBloomStrength;
+  col *= uExposure;
+  float lum = dot(col, vec3(0.2126, 0.7152, 0.0722));
+  col *= mix(vec3(0.96, 0.98, 1.06), vec3(1.04, 1.0, 0.95), smoothstep(0.05, 0.8, lum));
+  col = aces(col);
+  col = pow(max(col, 0.0), vec3(1.0 / 2.2));
+  float l2 = dot(col, vec3(0.2126, 0.7152, 0.0722));
+  col = mix(vec3(l2), col, 1.24);
+  col = mix(col, col * col * (3.0 - 2.0 * col), 0.16);
+  float v = 1.0 - uVignette * smoothstep(0.18, 0.86, length(c * vec2(1.0, 0.92)));
+  col *= v;
+  col += meteor(uv, uTime) * 0.9;
+  float n = hash12(uv * uRes + fract(uTime * 0.37) * 91.7) - 0.5;
+  col += n * uGrain * (1.0 - 0.5 * l2);
+  col = max(col, 0.0) * uFade;
+  o = vec4(col, 1.0);
+}`;
+
+/* ================================================================
+   4. 运行时状态
+   ================================================================ */
+const canvas = $('#gl');
+const R = {
+  gl: null, W: 0, H: 0, cssW: 0, cssH: 0,
+  autoScale: 1.0, ready: false, maxPoint: 512,
+  hdrFmt: 0, hdrType: 0, mips: [], scene: null,
+  camBasis: null, labels: [],
+};
+const QUALITY = {
+  ultra:       { scale: 1.00, dprCap: 2.0, label: '极致' },
+  balanced:    { scale: 0.82, dprCap: 1.5, label: '均衡' },
+  performance: { scale: 0.64, dprCap: 1.15, label: '流畅' },
+};
+const QUALITY_ORDER = ['ultra', 'balanced', 'performance'];
+const state = {
+  autoRotate: true,
+  labelsOn: !DEBUG.labelsOff,
+  nebulaOn: true,
+  quality: (matchMedia('(pointer:coarse)').matches || innerWidth < 700) ? 'balanced' : 'ultra',
+  hiddenUi: false,
+};
+
+/* 相机预设 */
+const PRESETS = {
+  hero: { az: -1.06, el: 0.45, dist: 3.02, tx: 0, ty: 0, tz: 0 },
+  top:  { az: -1.57, el: 1.42, dist: 3.64, tx: 0, ty: 0, tz: 0 },
+  side: { az: -1.25, el: 0.055, dist: 3.15, tx: 0, ty: 0, tz: 0 },
+  core: { az: -2.05, el: 0.28, dist: 0.86, tx: 0, ty: 0, tz: 0 },
+  sun:  { az: SUN_TH + 0.10, el: 0.10, dist: 0.62, tx: 0, ty: 0, tz: 0 },
+};
+const VIEW_KEYS = ['hero', 'top', 'side', 'core', 'sun'];
+
+const cam = { az: PRESETS.hero.az, el: PRESETS.hero.el, dist: PRESETS.hero.dist, tx: 0, ty: 0, tz: 0 };
+const goal = { az: cam.az, el: cam.el, dist: cam.dist, tx: 0, ty: 0, tz: 0 };
+let tween = null;
+const vel = { az: 0, el: 0 };
+let lastInput = 0;
+let fade = 1, bloomRamp = 1;
+let simTime = 0;
+let activeView = 'hero';
+
+/* 恒星总数（真实数据里太阳约在猎户臂内侧） */
+const SUN_POS = [Math.cos(SUN_TH) * SUN_R, 0.012, Math.sin(SUN_TH) * SUN_R];
+function armPoint(arm, r){
+  const th = armTheta(arm, r);
+  return [Math.cos(th) * r, 0.012, Math.sin(th) * r];
+}
+const LABEL_DEFS = [
+  { cls: 'lb-core', text: '银心 · 人马座 A*', sub: '430 万倍太阳质量黑洞', wp: [0, 0.035, 0], minDist: 0 },
+  { cls: 'lb-sun lb-left', text: '太阳系 · 你在这里', sub: '距银心约 2.6 万光年', wp: SUN_POS, minDist: 0.30, edgeHide: true },
+  { cls: 'lb-arm', text: '盾牌-半人马臂', wp: armPoint(ARMS[0], 0.68), minDist: 1.30, edgeHide: true },
+  { cls: 'lb-arm', text: '英仙臂', wp: armPoint(ARMS[1], 0.78), minDist: 1.30, edgeHide: true },
+  { cls: 'lb-arm', text: '人马臂', wp: armPoint(ARMS[2], 0.66), minDist: 1.30, edgeHide: true },
+  { cls: 'lb-arm', text: '矩尺臂', wp: armPoint(ARMS[3], 0.74), minDist: 1.30, edgeHide: true },
+  { cls: 'lb-arm', text: '太阳公转轨道 · 2.3 亿年', wp: [Math.cos(SUN_TH + 2.35) * SUN_R, 0.012, Math.sin(SUN_TH + 2.35) * SUN_R], minDist: 1.35, edgeHide: true },
+];
+
+/* ================================================================
+   5. WebGL 工具
+   ================================================================ */
+function makeProg(gl, vsSrc, fsSrc, name){
+  function compile(type, src){
+    const s = gl.createShader(type);
+    gl.shaderSource(s, src);
+    gl.compileShader(s);
+    if(!gl.getShaderParameter(s, gl.COMPILE_STATUS)){
+      const log = gl.getShaderInfoLog(s);
+      window.__errs.push('shader[' + name + ']: ' + log);
+      console.error('Shader compile error in ' + name + ':', log);
+    }
+    return s;
+  }
+  const vs = compile(gl.VERTEX_SHADER, vsSrc);
+  const fs = compile(gl.FRAGMENT_SHADER, fsSrc);
+  const p = gl.createProgram();
+  gl.attachShader(p, vs); gl.attachShader(p, fs); gl.linkProgram(p);
+  if(!gl.getProgramParameter(p, gl.LINK_STATUS)){
+    const log = gl.getProgramInfoLog(p);
+    window.__errs.push('link[' + name + ']: ' + log);
+    console.error('Program link error in ' + name + ':', log);
+  }
+  gl.deleteShader(vs); gl.deleteShader(fs);
+  const u = {};
+  const n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
+  for(let i = 0; i < n; i++){
+    const info = gl.getActiveUniform(p, i);
+    const nm = info.name.replace('[0]', '');
+    u[nm] = gl.getUniformLocation(p, info.name);
+  }
+  return { p, u };
+}
+
+function makeCloud(gl, buf){
+  const vao = gl.createVertexArray();
+  gl.bindVertexArray(vao);
+  const vbo = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+  gl.bufferData(gl.ARRAY_BUFFER, buf.a.subarray(0, buf.n * 8), gl.STATIC_DRAW);
+  const stride = 32;
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, stride, 0);
+  gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, stride, 12);
+  gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 2, gl.FLOAT, false, stride, 24);
+  gl.bindVertexArray(null);
+  return { vao, count: buf.n };
+}
+
+function makeTarget(gl, w, h, fmt, type){
+  const tex = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.texImage2D(gl.TEXTURE_2D, 0, fmt, w, h, 0, gl.RGBA, type, null);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  const fbo = gl.createFramebuffer();
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+  const ok = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  gl.bindTexture(gl.TEXTURE_2D, null);
+  return { tex, fbo, w, h, ok };
+}
+function destroyTarget(gl, t){
+  if(!t) return;
+  if(t.fbo) gl.deleteFramebuffer(t.fbo);
+  if(t.tex) gl.deleteTexture(t.tex);
+}
+
+function buildTargets(){
+  const gl = R.gl;
+  if(R.scene) destroyTarget(gl, R.scene);
+  for(const m of R.mips) destroyTarget(gl, m);
+  R.mips = [];
+  R.scene = makeTarget(gl, R.W, R.H, R.hdrFmt, R.hdrType);
+  if(!R.scene.ok && R.hdrFmt !== gl.RGBA8){
+    destroyTarget(gl, R.scene);
+    R.hdrFmt = gl.RGBA8; R.hdrType = gl.UNSIGNED_BYTE;
+    R.scene = makeTarget(gl, R.W, R.H, R.hdrFmt, R.hdrType);
+  }
+  let w = Math.max(1, R.W >> 1), h = Math.max(1, R.H >> 1);
+  while(R.mips.length < 6 && w >= 6 && h >= 6){
+    R.mips.push(makeTarget(gl, w, h, R.hdrFmt, R.hdrType));
+    w = w >> 1; h = h >> 1;
+  }
+  if(R.mips.length === 0) R.mips.push(makeTarget(gl, Math.max(4, R.W >> 1), Math.max(4, R.H >> 1), R.hdrFmt, R.hdrType));
+}
+
+let rsPending = null;
+function resizeIfNeeded(force){
+  const q = QUALITY[state.quality];
+  const cssW = Math.max(1, window.innerWidth), cssH = Math.max(1, window.innerHeight);
+  const dpr = Math.min(window.devicePixelRatio || 1, q.dprCap);
+  const scale = q.scale * R.autoScale;
+  const W = Math.max(320, Math.round(cssW * dpr * scale));
+  const H = Math.max(200, Math.round(cssH * dpr * scale));
+  if(!force && W === R.W && H === R.H && cssW === R.cssW && cssH === R.cssH){ rsPending = null; return; }
+  if(!force && R.W !== 0){
+    /* 尺寸持续变化时先等待 140ms 稳定再重建离屏目标：避免手机地址栏伸缩 / 拖拽窗口时反复重建 */
+    if(rsPending && rsPending.W === W && rsPending.H === H && rsPending.cssW === cssW && rsPending.cssH === cssH){
+      if(performance.now() - rsPending.t < 140) return;
+    } else {
+      rsPending = { W, H, cssW, cssH, t: performance.now() };
+      return;
+    }
+  }
+  rsPending = null;
+  R.W = W; R.H = H; R.cssW = cssW; R.cssH = cssH;
+  canvas.width = W; canvas.height = H;
+  if(R.gl) buildTargets();
+}
+
+/* ================================================================
+   6. 相机与交互
+   ================================================================ */
+function nowSec(){ return performance.now() / 1000; }
+
+function getPreset(name){
+  const p = PRESETS[name] || PRESETS.hero;
+  return { az: p.az, el: p.el, dist: p.dist, tx: p.tx, ty: p.ty, tz: p.tz };
+}
+
+function flyTo(preset, dur, ease){
+  const to = preset;
+  let az = to.az;
+  az += Math.round((cam.az - az) / TAU) * TAU;
+  const from = { az: cam.az, el: cam.el, dist: cam.dist, tx: cam.tx, ty: cam.ty, tz: cam.tz };
+  tween = {
+    t: 0, dur: dur || 1.9, ease: ease || easeInOutCubic, from,
+    to: { az, el: to.el, dist: to.dist, tx: to.tx || 0, ty: to.ty || 0, tz: to.tz || 0 },
+  };
+  goal.az = az; goal.el = to.el; goal.dist = to.dist;
+  goal.tx = to.tx || 0; goal.ty = to.ty || 0; goal.tz = to.tz || 0;
+  vel.az = 0; vel.el = 0;
+}
+
+function stopTweenAtCurrent(){
+  if(!tween) return;
+  tween = null;
+  goal.az = cam.az; goal.el = cam.el; goal.dist = cam.dist;
+  goal.tx = cam.tx; goal.ty = cam.ty; goal.tz = cam.tz;
+}
+function updateCamera(dt, now){
+  const tNow = now / 1000;
+  if(tween){
+    tween.t += dt / tween.dur;
+    const k = Math.min(1, tween.t);
+    const e = tween.ease(k);
+    cam.az = goal.az = lerp(tween.from.az, tween.to.az, e);
+    cam.el = goal.el = lerp(tween.from.el, tween.to.el, e);
+    cam.dist = goal.dist = Math.exp(lerp(Math.log(tween.from.dist), Math.log(tween.to.dist), e));
+    cam.tx = goal.tx = lerp(tween.from.tx, tween.to.tx, e);
+    cam.ty = goal.ty = lerp(tween.from.ty, tween.to.ty, e);
+    cam.tz = goal.tz = lerp(tween.from.tz, tween.to.tz, e);
+    if(k >= 1){ tween = null; lastInput = tNow; }
+  } else {
+    if(Math.abs(vel.az) > 1e-4 || Math.abs(vel.el) > 1e-4){
+      goal.az += vel.az * dt;
+      goal.el = clamp(goal.el + vel.el * dt, -1.42, 1.44);
+      const decay = Math.exp(-dt * 3.0);
+      vel.az *= decay; vel.el *= decay;
+    }
+    if(state.autoRotate && tNow - lastInput > 2.6){
+      goal.az += dt * 0.024;
+    }
+    const k = 1 - Math.exp(-dt * 9.0);
+    cam.az += (goal.az - cam.az) * k;
+    cam.el += (goal.el - cam.el) * k;
+    cam.dist += (goal.dist - cam.dist) * Math.min(1, k * 1.1);
+    cam.tx += (goal.tx - cam.tx) * k;
+    cam.ty += (goal.ty - cam.ty) * k;
+    cam.tz += (goal.tz - cam.tz) * k;
+  }
+  /* 自动巡游：每个视角停留片刻后飞往下一个 */
+  if(tour.on && !tween){
+    tour.timer += dt;
+    if(tour.timer >= tour.hold){
+      tour.i = (tour.i + 1) % TOUR_SEQ.length;
+      tourStep(tour.i);
+    }
+  }
+  const fadeDur = DEBUG.noIntro ? 0.001 : 2.6;
+  const rampDur = DEBUG.noIntro ? 0.001 : 3.4;
+  fade = Math.min(1, fade + dt / fadeDur);
+  bloomRamp = Math.min(1, bloomRamp + dt / rampDur);
+}
+
+/* ================================================================
+   7. 标签
+   ================================================================ */
+function buildLabels(){
+  const root = $('#labels');
+  root.innerHTML = '';
+  R.labels = LABEL_DEFS.map(d => {
+    const el = document.createElement('div');
+    el.className = 'lb ' + d.cls;
+    let inner = '<i class="lb-ring"></i><i class="lb-ring r2"></i><i class="lb-dot"></i>';
+    if(d.sub) inner = '<i class="lb-ring"></i><i class="lb-ring r2"></i><i class="lb-dot"></i>';
+    el.innerHTML = inner + '<div class="lb-txt"><b>' + d.text + '</b>' + (d.sub ? '<span>' + d.sub + '</span>' : '') + '</div>';
+    root.appendChild(el);
+    return { el, wp: d.wp, minDist: d.minDist || 0, edgeHide: !!d.edgeHide, shown: false };
+  });
+}
+
+function updateLabels(time){
+  const B = R.camBasis;
+  if(!B) return;
+  const W = R.cssW, H = R.cssH;
+  const tanHalf = Math.max(Math.tan(FOV * 0.5), Math.min(0.88, 0.46 / Math.max(0.36, W / Math.max(1, H))));
+  const aspect = W / Math.max(1, H);
+  const ang = time * SPIN;
+  const ca = Math.cos(ang), sa = Math.sin(ang);
+  const showAll = state.labelsOn && !state.hiddenUi;
+  for(const L of R.labels){
+    let op = 0, x = 0, y = 0;
+    if(showAll){
+      const wx = L.wp[0] * ca - L.wp[2] * sa, wz = L.wp[0] * sa + L.wp[2] * ca, wy = L.wp[1];
+      const vx = wx - B.pos[0], vy = wy - B.pos[1], vz = wz - B.pos[2];
+      const z = vx * B.fx + vy * B.fy + vz * B.fz;
+      if(z > 0.06){
+        const nx = (vx * B.rx + vy * B.ry + vz * B.rz) / (z * tanHalf * aspect);
+        const ny = (vx * B.ux + vy * B.uy + vz * B.uz) / (z * tanHalf);
+        if(Math.abs(nx) < 1.02 && Math.abs(ny) < 1.02){
+          x = (nx * 0.5 + 0.5) * W;
+          y = (0.5 - ny * 0.5) * H;
+          let vis = 1;
+          if(L.edgeHide && Math.abs(cam.el) < 0.17) vis = 0;
+          if(L.minDist > 0){
+            if(cam.dist <= L.minDist) vis = 0;
+            else if(cam.dist < L.minDist * 1.28) vis = clamp((cam.dist - L.minDist) / (L.minDist * 0.28), 0, 1);
+          }
+          const edge = clamp((1.02 - Math.max(Math.abs(nx), Math.abs(ny))) / 0.1, 0, 1);
+          op = vis * edge;
+        }
+      }
+      if(op > 0.002){
+        L.el.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0)';
+      }
+    }
+    if(Math.abs(op - (L.shown ? 1 : 0)) > 0.002){
+      L.el.style.opacity = op.toFixed(3);
+      L.shown = op > 0.5;
+    }
+  }
+}
+
+/* ================================================================
+   8. 渲染
+   ================================================================ */
+function drawCloud(gl, cloud, P, pack){
+  gl.useProgram(P.p);
+  const u = P.u;
+  gl.uniform3f(u.uCamPos, pack.px, pack.py, pack.pz);
+  gl.uniform3f(u.uRight, pack.rx, pack.ry, pack.rz);
+  gl.uniform3f(u.uUp, pack.ux, pack.uy, pack.uz);
+  gl.uniform3f(u.uFwd, pack.fx, pack.fy, pack.fz);
+  gl.uniform1f(u.uTan, pack.tanHalf);
+  gl.uniform1f(u.uAspect, pack.aspect);
+  gl.uniform1f(u.uPixPerUnit, pack.pixPerUnit);
+  gl.uniform1f(u.uTime, pack.time);
+  gl.uniform1f(u.uSpin, SPIN);
+  gl.uniform1f(u.uMaxPoint, R.maxPoint);
+  if(u.uStrength) gl.uniform1f(u.uStrength, 0.32 * (1 + 0.38 * pack.edge));
+  if(u.uView) gl.uniform2f(u.uView, pack.edge, pack.close);
+  if(u.uClose) gl.uniform1f(u.uClose, pack.close);
+  gl.bindVertexArray(cloud.vao);
+  gl.drawArrays(gl.POINTS, 0, cloud.count);
+}
+
+function draw(time){
+  const gl = R.gl;
+  if(!R.scene) return;
+  const ce = Math.cos(cam.el), se = Math.sin(cam.el);
+  const px = cam.tx + cam.dist * ce * Math.cos(cam.az);
+  const py = cam.ty + cam.dist * se;
+  const pz = cam.tz + cam.dist * ce * Math.sin(cam.az);
+  let fx = cam.tx - px, fy = cam.ty - py, fz = cam.tz - pz;
+  const fl = Math.hypot(fx, fy, fz) || 1; fx /= fl; fy /= fl; fz /= fl;
+  let rx = -fz, ry = 0, rz = fx;
+  const rl = Math.hypot(rx, rz) || 1; rx /= rl; rz /= rl;
+  const ux = -rz * fy, uy = rz * fx - rx * fz, uz = rx * fy;
+  const aspect = R.W / R.H;
+  /* 竖屏 / 窄屏时自动放宽视角，保证横向仍能容纳整个星系 */
+  const tanHalf = Math.max(Math.tan(FOV * 0.5), Math.min(0.88, 0.46 / Math.max(0.36, aspect)));
+  const pixPerUnit = (R.H * 0.5) / tanHalf;
+  /* 视角自适应：侧视（仰角小）抑制星云/旋臂辉光并提亮核球；近景降低曝光与叠加辉光 */
+  const ae = Math.abs(cam.el);
+  const et = clamp((ae - 0.08) / 0.32, 0, 1);
+  const edge = 1 - et * et * (3 - 2 * et);
+  const ct = clamp((cam.dist - 0.80) / 1.70, 0, 1);
+  const closeT = ct * ct * (3 - 2 * ct);
+  const close = 1 - closeT;
+  const closeExp = 0.50 + 0.50 * closeT;
+  R.camBasis = { pos: [px, py, pz], fx, fy, fz, rx, ry, rz, ux, uy, uz };
+  const pack = { px, py, pz, fx, fy, fz, rx, ry, rz, ux, uy, uz, tanHalf, aspect, pixPerUnit, time, edge, close };
+
+  /* ---- 场景 HDR 目标 ---- */
+  gl.bindFramebuffer(gl.FRAMEBUFFER, R.scene.fbo);
+  gl.viewport(0, 0, R.W, R.H);
+  gl.disable(gl.BLEND);
+  gl.disable(gl.DEPTH_TEST);
+  gl.disable(gl.CULL_FACE);
+  gl.clearColor(0, 0, 0, 1);
+  gl.clear(gl.COLOR_BUFFER_BIT);
+  gl.bindVertexArray(R.emptyVao);
+
+  /* 背景深空 */
+  gl.useProgram(R.sky.p);
+  gl.uniform3f(R.sky.u.uRight, rx, ry, rz);
+  gl.uniform3f(R.sky.u.uUp, ux, uy, uz);
+  gl.uniform3f(R.sky.u.uFwd, fx, fy, fz);
+  gl.uniform1f(R.sky.u.uTan, tanHalf);
+  gl.uniform1f(R.sky.u.uAspect, aspect);
+  gl.uniform1f(R.sky.u.uTime, time);
+  gl.uniform1f(R.sky.u.uSky, 1.0);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+  /* 星系：加色辉光 → 恒星 → 尘埃（遮光）→ 星云 */
+  gl.enable(gl.BLEND);
+  gl.blendFunc(gl.ONE, gl.ONE);
+  drawCloud(gl, R.glowCloud, R.glowProg, pack);
+  drawCloud(gl, R.starCloud, R.starProg, pack);
+  /* 太阳公转轨道环：仅在标注开启且视角不过于贴近银盘时淡淡浮现 */
+  if(R.orbit && state.labelsOn){
+    const se = Math.abs(Math.sin(cam.el));
+    const ok = clamp((se - 0.12) / 0.18, 0, 1);
+    const orbitA = 0.32 * ok * ok * (3 - 2 * ok) * easeInOutCubic(clamp(fade, 0, 1));
+    if(orbitA > 0.002){
+      const ou = R.orbitProg.u;
+      gl.useProgram(R.orbitProg.p);
+      gl.uniform3f(ou.uCamPos, px, py, pz);
+      gl.uniform3f(ou.uRight, rx, ry, rz);
+      gl.uniform3f(ou.uUp, ux, uy, uz);
+      gl.uniform3f(ou.uFwd, fx, fy, fz);
+      gl.uniform1f(ou.uTan, tanHalf);
+      gl.uniform1f(ou.uAspect, aspect);
+      gl.uniform1f(ou.uTime, time);
+      gl.uniform1f(ou.uSpin, SPIN);
+      gl.uniform1f(ou.uOrbit, orbitA);
+      gl.bindVertexArray(R.orbit.vao);
+      gl.drawArrays(gl.LINE_STRIP, 0, R.orbit.N + 1);
+    }
+  }
+  if(state.nebulaOn){
+    gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    drawCloud(gl, R.dustCloud, R.dustProg, pack);
+    gl.blendFunc(gl.ONE, gl.ONE);
+    drawCloud(gl, R.nebCloud, R.nebProg, pack);
+  }
+
+  /* ---- 泛光链 ---- */
+  gl.disable(gl.BLEND);
+  gl.bindVertexArray(R.emptyVao);
+  const mips = R.mips;
+  gl.useProgram(R.down.p);
+  gl.uniform1f(R.down.u.uThreshold, 0.88);
+  gl.uniform1f(R.down.u.uKnee, 0.36);
+  gl.uniform1f(R.down.u.uClamp, 6.0);
+  let srcTex = R.scene.tex, sw = R.W, sh = R.H;
+  for(let i = 0; i < mips.length; i++){
+    const m = mips[i];
+    gl.bindFramebuffer(gl.FRAMEBUFFER, m.fbo);
+    gl.viewport(0, 0, m.w, m.h);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, srcTex);
+    gl.uniform1i(R.down.u.uTex, 0);
+    gl.uniform2f(R.down.u.uTexel, 1 / sw, 1 / sh);
+    gl.uniform1i(R.down.u.uFirst, i === 0 ? 1 : 0);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    srcTex = m.tex; sw = m.w; sh = m.h;
+  }
+  gl.useProgram(R.up.p);
+  gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
+  for(let i = mips.length - 2; i >= 0; i--){
+    const dst = mips[i], src = mips[i + 1];
+    gl.bindFramebuffer(gl.FRAMEBUFFER, dst.fbo);
+    gl.viewport(0, 0, dst.w, dst.h);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, src.tex);
+    gl.uniform1i(R.up.u.uTex, 0);
+    gl.uniform2f(R.up.u.uTexel, 1 / src.w, 1 / src.h);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+  gl.disable(gl.BLEND);
+
+  /* ---- 合成输出 ---- */
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  gl.viewport(0, 0, R.W, R.H);
+  gl.useProgram(R.comp.p);
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, R.scene.tex); gl.uniform1i(R.comp.u.uScene, 0);
+  gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, mips[0].tex); gl.uniform1i(R.comp.u.uBloom, 1);
+  gl.uniform2f(R.comp.u.uRes, R.W, R.H);
+  gl.uniform1f(R.comp.u.uTime, time);
+  gl.uniform1f(R.comp.u.uBloomStrength, 0.48 * bloomRamp * (0.72 + 0.28 * closeT));
+  gl.uniform1f(R.comp.u.uExposure, closeExp);
+  gl.uniform1f(R.comp.u.uCA, 0.0034);
+  gl.uniform1f(R.comp.u.uVignette, 0.50);
+  gl.uniform1f(R.comp.u.uGrain, 0.017);
+  gl.uniform1f(R.comp.u.uFade, easeInOutCubic(clamp(fade, 0, 1)));
+  gl.bindVertexArray(R.emptyVao);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+  gl.activeTexture(gl.TEXTURE0);
+}
+
+/* ================================================================
+   9. UI / 事件
+   ================================================================ */
+function setActiveView(name){
+  activeView = name;
+  $$('#dock button[data-view]').forEach(b => {
+    const on = b.dataset.view === name;
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+}
+function goView(name, dur){
+  const p = getPreset(name);
+  flyTo(p, dur || 1.9, easeInOutCubic);
+  setActiveView(name);
+}
+function toast(msg, dur){
+  const el = $('#toast');
+  el.textContent = msg;
+  el.classList.add('on');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => el.classList.remove('on'), dur || 2000);
+}
+
+/* ---- 自动巡游 ---- */
+const TOUR_SEQ = ['top', 'side', 'hero', 'core', 'sun'];
+const TOUR_INFO = {
+  top:  ['俯视星盘', '四条主旋臂自中央棒两端旋出，环绕银心'],
+  side: ['侧视银盘', '尘埃带横亘盘面，金色核球如穹顶隆起'],
+  hero: ['全景', '棒旋星系 SBbc 的三维全貌'],
+  core: ['银心 · 人马座 A*', '430 万倍太阳质量黑洞，恒星以数千公里每秒环绕'],
+  sun:  ['太阳系 · 你在这里', '距银心约 2.6 万光年，位于猎户臂内侧'],
+};
+const tour = { on: false, i: 0, timer: 0, hold: 3.4 };
+let tipTimer = 0;
+function syncTourUI(){
+  const b = $('#tourBtn'); if(!b) return;
+  document.body.classList.toggle('touring', tour.on);
+  b.classList.toggle('active', tour.on);
+  b.setAttribute('aria-pressed', tour.on ? 'true' : 'false');
+  const cap = $('#tourCap'); if(!cap) return;
+  if(tour.on){
+    const info = TOUR_INFO[TOUR_SEQ[tour.i]] || ['', ''];
+    cap.querySelector('b').textContent = info[0];
+    cap.querySelector('span').textContent = info[1];
+    cap.classList.add('on');
+  } else {
+    cap.classList.remove('on');
+  }
+}
+function tourStep(i){
+  const name = TOUR_SEQ[i];
+  flyTo(getPreset(name), i === 0 ? 2.8 : 3.0, easeInOutCubic);
+  setActiveView(name);
+  tour.timer = 0;
+  syncTourUI();
+}
+function startTour(){
+  clearTimeout(tipTimer);
+  tour.on = true; tour.i = 0; tour.timer = 0;
+  tourStep(0);
+  setPanel(false);
+  toast('自动巡游开始 · 拖动画面或再点一次退出', 2400);
+}
+function stopTour(silent){
+  if(!tour.on) return;
+  tour.on = false;
+  syncTourUI();
+  if(!silent) toast('已退出自动巡游', 1600);
+}
+function toggleTour(){ tour.on ? stopTour(false) : startTour(); }
+
+/* ---- 星海图鉴面板（桌面右侧常驻，窄屏抽屉） ---- */
+const panelMq = matchMedia('(max-width:1120px)');
+function panelIsMobile(){ return panelMq.matches; }
+function panelIsOpen(){
+  const el = $('#archive');
+  return panelIsMobile() ? el.classList.contains('open') : !el.classList.contains('closed');
+}
+function syncPanelUI(){
+  const btn = $('#btnInfo'), mask = $('#mask');
+  const open = panelIsOpen();
+  if(btn){ btn.classList.toggle('active', open); btn.setAttribute('aria-pressed', open ? 'true' : 'false'); }
+  if(mask) mask.classList.toggle('on', panelIsMobile() && open);
+}
+function setPanel(open){
+  const el = $('#archive');
+  if(panelIsMobile()){
+    el.classList.remove('closed');
+    el.classList.toggle('open', open);
+  } else {
+    el.classList.remove('open');
+    el.classList.toggle('closed', !open);
+  }
+  syncPanelUI();
+}
+function togglePanel(){ setPanel(!panelIsOpen()); }
+function resetPanelForViewport(){
+  const el = $('#archive');
+  el.classList.remove('open', 'closed');
+  syncPanelUI();
+}
+function savePoster(){
+  try{
+    draw(DEBUG.freeze ? DEBUG.freezeT : simTime);
+    const d = new Date();
+    const pad = n => String(n).padStart(2, '0');
+    const fname = '银河系星图_' + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + '_' + pad(d.getHours()) + pad(d.getMinutes()) + '.png';
+    const download = url => {
+      const a = document.createElement('a');
+      a.download = fname;
+      a.href = url;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      toast('星图已保存到下载目录');
+    };
+    if(canvas.toBlob){
+      canvas.toBlob(blob => {
+        if(!blob){ toast('保存失败，请重试'); return; }
+        const url = URL.createObjectURL(blob);
+        download(url);
+        setTimeout(() => URL.revokeObjectURL(url), 6000);
+      }, 'image/png');
+    } else {
+      download(canvas.toDataURL('image/png'));
+    }
+  }catch(err){
+    window.__errs.push('save: ' + err.message);
+    toast('保存失败，请重试');
+  }
+}
+function toggleFullscreen(){
+  const el = document.documentElement;
+  if(!document.fullscreenElement){
+    if(el.requestFullscreen) el.requestFullscreen().catch(() => {});
+  } else if(document.exitFullscreen){
+    document.exitFullscreen().catch(() => {});
+  }
+}
+function syncToggleButtons(){
+  const map = [['#btnRotate', state.autoRotate], ['#btnLabels', state.labelsOn], ['#btnNebula', state.nebulaOn]];
+  for(const [sel, on] of map){
+    const b = $(sel);
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  }
+}
+function cycleQuality(){
+  const i = QUALITY_ORDER.indexOf(state.quality);
+  state.quality = QUALITY_ORDER[(i + 1) % QUALITY_ORDER.length];
+  R.autoScale = 1.0;
+  $('#qualityBtn').textContent = '画质 · ' + QUALITY[state.quality].label;
+  resizeIfNeeded(true);
+  toast('渲染画质 · ' + QUALITY[state.quality].label);
+}
+
+function bindUI(){
+  /* 底部视角坞 + 自动巡游 */
+  $$('#dock button').forEach(b => {
+    b.addEventListener('click', () => {
+      if(b.dataset.action === 'tour'){ toggleTour(); return; }
+      stopTour(true);
+      goView(b.dataset.view, 1.9);
+    });
+  });
+  $('#btnRotate').addEventListener('click', () => { state.autoRotate = !state.autoRotate; syncToggleButtons(); });
+  $('#btnLabels').addEventListener('click', () => { state.labelsOn = !state.labelsOn; syncToggleButtons(); });
+  $('#btnNebula').addEventListener('click', () => { state.nebulaOn = !state.nebulaOn; syncToggleButtons(); });
+  $('#btnInfo').addEventListener('click', togglePanel);
+  $('#arClose').addEventListener('click', () => setPanel(false));
+  $('#mask').addEventListener('click', () => setPanel(false));
+  $('#btnFull').addEventListener('click', toggleFullscreen);
+  $('#btnSave').addEventListener('click', savePoster);
+  $('#qualityBtn').addEventListener('click', cycleQuality);
+  document.addEventListener('fullscreenchange', () => {
+    $('#btnFull').classList.toggle('active', !!document.fullscreenElement);
+  });
+
+  /* 图鉴分页 */
+  $$('.ar-tabs button').forEach(tb => {
+    tb.addEventListener('click', () => {
+      $$('.ar-tabs button').forEach(x => {
+        const on = x === tb;
+        x.classList.toggle('on', on);
+        x.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+      $$('.ar-pane').forEach(p => p.classList.toggle('on', p.dataset.pane === tb.dataset.tab));
+    });
+  });
+
+  syncToggleButtons();
+  syncPanelUI();
+  syncTourUI();
+
+  /* 键盘 */
+  window.addEventListener('keydown', e => {
+    if(e.ctrlKey || e.metaKey || e.altKey) return;
+    if(e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+    const k = e.key;
+    if(k >= '1' && k <= '5'){
+      stopTour(true);
+      const name = VIEW_KEYS[parseInt(k, 10) - 1];
+      goView(name, 1.9);
+    } else if(k === ' '){ e.preventDefault(); state.autoRotate = !state.autoRotate; syncToggleButtons(); }
+    else if(k === 'l' || k === 'L'){ state.labelsOn = !state.labelsOn; syncToggleButtons(); }
+    else if(k === 'n' || k === 'N'){ state.nebulaOn = !state.nebulaOn; syncToggleButtons(); }
+    else if(k === 'i' || k === 'I'){ togglePanel(); }
+    else if(k === 't' || k === 'T'){ toggleTour(); }
+    else if(k === 'h' || k === 'H'){ state.hiddenUi = !state.hiddenUi; $('#hud').classList.toggle('hidden-ui', state.hiddenUi); }
+    else if(k === 'f' || k === 'F'){ toggleFullscreen(); }
+    else if(k === 's' || k === 'S'){ savePoster(); }
+    else if(k === 'r' || k === 'R'){ stopTour(true); goView('hero', 1.6); }
+    else if(k === 'Escape'){
+      if(panelIsMobile() && panelIsOpen()) setPanel(false);
+      else if(tour.on) stopTour(false);
+    }
+  });
+
+  /* 指针：旋转 / 平移 / 捏合 / 双击复位 */
+  const pointers = new Map();
+  let dragMode = null;
+  let lastPinch = 0;
+  const fling = { az: 0, el: 0, t: 0 };
+  const tap = { t: 0, x: 0, y: 0 };
+  function pinchDist(){
+    const arr = Array.from(pointers.values());
+    if(arr.length < 2) return 0;
+    return Math.hypot(arr[0].x - arr[1].x, arr[0].y - arr[1].y);
+  }
+  function markInput(){ lastInput = nowSec(); }
+  canvas.addEventListener('contextmenu', e => e.preventDefault());
+  canvas.addEventListener('pointerdown', e => {
+    try{ canvas.setPointerCapture(e.pointerId); }catch(_){}
+    stopTweenAtCurrent();                       // 打断镜头飞行时停在原地，而不是继续滑向终点
+    if(tour.on) stopTour(true);
+    const nowMs = performance.now();
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY, t: nowMs, downT: nowMs, sx: e.clientX, sy: e.clientY });
+    vel.az = 0; vel.el = 0; fling.az = 0; fling.el = 0; fling.t = nowMs;
+    markInput();
+    if(pointers.size === 1){
+      dragMode = (e.button === 2 || e.shiftKey) ? 'pan' : 'rotate';
+    } else if(pointers.size === 2){
+      dragMode = 'pinch';
+      lastPinch = pinchDist();
+    }
+    canvas.classList.add('grabbing');
+  });
+  canvas.addEventListener('pointermove', e => {
+    const p = pointers.get(e.pointerId);
+    if(!p) return;
+    const nowMs = performance.now();
+    const dx = e.clientX - p.x, dy = e.clientY - p.y;
+    const dtm = Math.max(0.006, (nowMs - p.t) / 1000);
+    p.x = e.clientX; p.y = e.clientY; p.t = nowMs;
+    markInput();
+    if(pointers.size === 2){
+      const d = pinchDist();
+      if(dragMode === 'pinch' && lastPinch > 0 && d > 0){
+        goal.dist = clamp(goal.dist * (lastPinch / d), 0.34, 7.4);
+      }
+      lastPinch = d;
+      return;
+    }
+    if(dragMode === 'rotate'){
+      const dAz = -dx * 0.0052, dEl = dy * 0.0042;
+      goal.az += dAz;
+      goal.el = clamp(goal.el + dEl, -1.42, 1.44);
+      fling.az = lerp(fling.az, dAz / dtm, 0.5);
+      fling.el = lerp(fling.el, dEl / dtm, 0.5);
+      fling.t = nowMs;
+    } else if(dragMode === 'pan'){
+      const B = R.camBasis;
+      if(!B) return;
+      const k = goal.dist * 0.0011;
+      const fl = Math.hypot(B.fx, B.fz) || 1;
+      goal.tx += (-B.rx * dx + (B.fx / fl) * dy) * k;
+      goal.tz += (-B.rz * dx + (B.fz / fl) * dy) * k;
+      const tr = Math.hypot(goal.tx, goal.tz);
+      if(tr > 0.95){ goal.tx *= 0.95 / tr; goal.tz *= 0.95 / tr; }
+      goal.ty = clamp(goal.ty, -0.5, 0.5);
+    }
+  });
+  function endPointer(e){
+    const p = pointers.get(e.pointerId);
+    if(!p) return;
+    pointers.delete(e.pointerId);
+    const nowMs = performance.now();
+    const cancelled = e.type === 'pointercancel' || e.type === 'lostpointercapture';
+    const wasTap = !cancelled && dragMode === 'rotate' && pointers.size === 0 &&
+      (nowMs - p.downT) < 280 && Math.hypot(e.clientX - p.sx, e.clientY - p.sy) < 12;
+    if(dragMode === 'rotate' && pointers.size === 0 && !wasTap){
+      if(nowMs - fling.t < 90){
+        vel.az = clamp(fling.az * 0.5, -3.2, 3.2);
+        vel.el = clamp(fling.el * 0.5, -1.4, 1.4);
+      }
+    }
+    if(wasTap){
+      /* 移动端双击复位：两次轻点间隔 < 340ms 且位置接近 */
+      if(nowMs - tap.t < 340 && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) < 44){
+        tap.t = 0;
+        stopTour(true);
+        goView('hero', 1.6);
+        toast('已回到全景视角', 1400);
+      } else {
+        tap.t = nowMs; tap.x = e.clientX; tap.y = e.clientY;
+      }
+    }
+    if(pointers.size === 0){ dragMode = null; lastPinch = 0; }
+    else if(pointers.size === 1){
+      dragMode = 'rotate';
+      const only = Array.from(pointers.values())[0];
+      only.t = performance.now();
+      fling.az = 0; fling.el = 0; fling.t = performance.now();
+    }
+    if(pointers.size === 0) canvas.classList.remove('grabbing');
+    markInput();
+  }
+  canvas.addEventListener('pointerup', endPointer);
+  canvas.addEventListener('pointercancel', endPointer);
+  canvas.addEventListener('lostpointercapture', endPointer);
+  canvas.addEventListener('wheel', e => {
+    e.preventDefault();
+    if(tour.on) stopTour(true);
+    stopTweenAtCurrent();
+    const dy = e.deltaMode === 1 ? e.deltaY * 18 : e.deltaY;
+    goal.dist = clamp(goal.dist * Math.exp(dy * 0.0010), 0.34, 7.4);
+    markInput();
+  }, { passive: false });
+  canvas.addEventListener('dblclick', () => { stopTour(true); goView('hero', 1.6); });
+}
+
+/* ================================================================
+   10. 主循环
+   ================================================================ */
+let lastNow = 0, fpsAcc = 0, fpsFrames = 0, fpsDisp = 60, lowTimer = 0;
+let fpsEl = null;
+
+function frame(now){
+  requestAnimationFrame(frame);
+  let rawDt = (now - lastNow) / 1000;
+  lastNow = now;
+  if(!(rawDt > 0) || rawDt > 1.0) rawDt = 0.016;
+  const dt = Math.min(0.05, rawDt);
+  if(!DEBUG.freeze) simTime += dt;
+  const time = DEBUG.freeze ? DEBUG.freezeT : simTime;
+
+  updateCamera(dt, now);
+  resizeIfNeeded(false);
+  draw(time);
+  updateLabels(time);
+
+  /* FPS 与自适应降档 */
+  if(rawDt < 0.12){
+    fpsAcc += rawDt; fpsFrames++;
+    if(fpsAcc >= 0.5){
+      fpsDisp = Math.round(fpsFrames / fpsAcc);
+      fpsAcc = 0; fpsFrames = 0;
+      if(fpsEl) fpsEl.textContent = String(fpsDisp);
+      if(R.ready && !DEBUG.noThrottle && !DEBUG.freeze){
+        if(fpsDisp < 34){
+          lowTimer += 0.5;
+          if(lowTimer >= 2.0 && R.autoScale > 0.55){
+            R.autoScale = Math.max(0.55, R.autoScale * 0.82);
+            lowTimer = 0;
+            resizeIfNeeded(true);
+          }
+        } else {
+          lowTimer = 0;
+        }
+      }
+    }
+  }
+}
+
+/* ================================================================
+   11. 启动
+   ================================================================ */
+function setLoader(pct, text){
+  const bar = $('#ldBar'), p = $('#ldPct'), t = $('#ldText');
+  if(bar) bar.style.width = pct + '%';
+  if(p) p.textContent = Math.round(pct) + '%';
+  if(t && text) t.textContent = text;
+}
+function showFallback(msg){
+  const fb = $('#fallback');
+  if(msg) $('#fbText').textContent = msg;
+  fb.classList.add('on');
+  const ld = $('#loader'); if(ld) ld.classList.add('gone');
+}
+
+function init(){
+  const gl = canvas.getContext('webgl2', {
+    alpha: false, antialias: false, depth: false, stencil: false,
+    premultipliedAlpha: false, preserveDrawingBuffer: false, powerPreference: 'high-performance',
+  });
+  if(!gl){
+    showFallback('当前浏览器未能启用 WebGL 2。请使用新版 Chrome / Edge 打开，并在浏览器设置中开启「硬件加速」后刷新页面。');
+    return;
+  }
+  R.gl = gl;
+  canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); toast('图形上下文暂时丢失，正在等待恢复…', 3200); });
+  canvas.addEventListener('webglcontextrestored', () => { location.reload(); });
+  R.maxPoint = (gl.getParameter(gl.ALIASED_POINT_SIZE_RANGE) || [1, 512])[1] || 512;
+
+  /* 编译全部着色器程序 */
+  R.sky = makeProg(gl, SKY_VS, SKY_FS, 'sky');
+  R.starProg = makeProg(gl, STAR_VS, STAR_FS, 'star');
+  R.glowProg = makeProg(gl, SOFT_VS, GLOW_FS, 'glow');
+  R.nebProg = makeProg(gl, SOFT_VS, NEB_FS, 'nebula');
+  R.dustProg = makeProg(gl, SOFT_VS, DUST_FS, 'dust');
+  R.orbitProg = makeProg(gl, ORBIT_VS, ORBIT_FS, 'orbit');
+  R.down = makeProg(gl, SKY_VS, DOWN_FS, 'down');
+  R.up = makeProg(gl, SKY_VS, UP_FS, 'up');
+  R.comp = makeProg(gl, SKY_VS, COMP_FS, 'composite');
+  if(window.__errs.length){ showFallback('着色器初始化失败：' + window.__errs[0]); return; }
+  R.emptyVao = gl.createVertexArray();
+
+  /* 生成星系粒子 */
+  const galaxy = buildGalaxy();
+  R.starCloud = makeCloud(gl, galaxy.stars);
+  R.glowCloud = makeCloud(gl, galaxy.glow);
+  R.dustCloud = makeCloud(gl, galaxy.dust);
+  R.nebCloud = makeCloud(gl, galaxy.nebula);
+  R.counts = galaxy.counts;
+  const scEl = $('#starCount');
+  if(scEl) scEl.textContent = galaxy.counts.total.toLocaleString('en-US');
+
+  /* 太阳公转轨道环（闭合折线，256 段） */
+  (function(){
+    const N = 256, arr = new Float32Array((N + 1) * 3);
+    for(let i = 0; i <= N; i++){
+      const a = i / N * TAU;
+      arr[i * 3] = Math.cos(a) * SUN_R; arr[i * 3 + 1] = 0.006; arr[i * 3 + 2] = Math.sin(a) * SUN_R;
+    }
+    const vao = gl.createVertexArray();
+    gl.bindVertexArray(vao);
+    const vbo = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+    gl.bufferData(gl.ARRAY_BUFFER, arr, gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 12, 0);
+    gl.bindVertexArray(null);
+    R.orbit = { vao, N };
+  })();
+
+  /* 浮点 HDR 支持检测 */
+  R.hdrFmt = gl.RGBA8; R.hdrType = gl.UNSIGNED_BYTE;
+  if(gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float')){
+    R.hdrFmt = gl.RGBA16F; R.hdrType = gl.HALF_FLOAT;
+  }
+
+  /* 标签、UI、画质 */
+  buildLabels();
+  $('#qualityBtn').textContent = '画质 · ' + QUALITY[state.quality].label;
+  fpsEl = $('#fps');
+  bindUI();
+  resizeIfNeeded(true);
+
+  /* 初始镜头 */
+  lastInput = nowSec();
+  if(DEBUG.noIntro){
+    const name = VIEW_KEYS.indexOf(DEBUG.view) >= 0 ? DEBUG.view : 'hero';
+    const p = getPreset(name);
+    cam.az = goal.az = p.az; cam.el = goal.el = p.el; cam.dist = goal.dist = p.dist;
+    cam.tx = goal.tx = p.tx; cam.ty = goal.ty = p.ty; cam.tz = goal.tz = p.tz;
+    setActiveView(name);
+    fade = 1; bloomRamp = 1;
+  } else {
+    const introFrom = { az: PRESETS.hero.az + 0.72, el: 1.26, dist: 7.2, tx: 0, ty: 0, tz: 0 };
+    cam.az = goal.az = introFrom.az; cam.el = goal.el = introFrom.el; cam.dist = goal.dist = introFrom.dist;
+    cam.tx = cam.ty = cam.tz = 0;
+    goal.az = cam.az;
+    flyTo(getPreset('hero'), 8.0, easeInOutQuart);
+    fade = 0; bloomRamp = 0;
+    setActiveView('hero');
+  }
+
+  if(!DEBUG.ui) document.body.classList.add('no-ui');
+  resetPanelForViewport();
+  if(panelMq.addEventListener) panelMq.addEventListener('change', resetPanelForViewport);
+  else if(panelMq.addListener) panelMq.addListener(resetPanelForViewport);
+
+  /* 暴露调试接口 */
+  window.__galaxy = {
+    R, cam, goal, state, PRESETS, VIEW_KEYS, counts: galaxy.counts,
+    goView, flyTo, getFps: () => fpsDisp, tour, toggleTour, setPanel, togglePanel, panelIsOpen,
+    setTime: t => { simTime = t; },
+  };
+
+  R.ready = true;
+  lastNow = performance.now();
+  requestAnimationFrame(frame);
+  requestAnimationFrame(() => {
+    setLoader(100, '星海已点亮');
+    setTimeout(() => {
+      $('#loader').classList.add('gone');
+      $('#hud').classList.add('on');
+      /* 触屏设备首次进入时给一句手势提示 */
+      if(DEBUG.ui && matchMedia('(pointer:coarse)').matches){
+        let tipped = false;
+        try{ tipped = !!sessionStorage.getItem('mw_tip'); sessionStorage.setItem('mw_tip', '1'); }catch(_){}
+        if(!tipped) tipTimer = setTimeout(() => toast('单指旋转 · 双指缩放\n双击复位 · 右上角打开图鉴', 4200), 3000);
+      }
+    }, 260);
+  });
+}
+
+window.addEventListener('load', () => {
+  setLoader(8, '正在点亮星海…');
+  requestAnimationFrame(() => {
+    setLoader(42, '正在点亮星海…');
+    setTimeout(() => {
+      try{
+        init();
+      }catch(err){
+        console.error(err);
+        window.__errs.push('init: ' + (err && err.stack || err));
+        showFallback('初始化出错：' + (err && err.message || err));
+      }
+    }, 80);
+  });
+});
+})();
+</script>
+</body>
+</html>
