@@ -14,7 +14,7 @@ addEventListener('unhandledrejection', function(e){ window.__errs.push('rej: ' +
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>银河系 · 3D 实时星图 | The Milky Way</title>
-<meta name="description" content="一座可交互的实时 3D 银河系：22 万颗 GPU 粒子恒星、旋臂、尘埃带、HDR 泛光，以及可飞近观察的太阳系八大行星与土星环、木星大红斑。">
+<meta name="description" content="一座可交互的实时 3D 银河系：22 万颗 GPU 粒子恒星、旋臂、尘埃带、HDR 泛光，可飞近观察太阳系八大行星与土星环、木星大红斑；附每个天体的详细档案、206 个航天任务档案、发射时间轴与天文学思想长廊，手机和电脑都能看。">
 <!-- 网站发布信息（GitHub Pages） -->
 <link rel="canonical" href="https://yaoaibing.github.io/milky-way-3d/">
 <meta name="application-name" content="银河系 3D">
@@ -25,7 +25,7 @@ addEventListener('unhandledrejection', function(e){ window.__errs.push('rej: ' +
 <meta property="og:site_name" content="银河系 · 3D 实时星图">
 <meta property="og:locale" content="zh_CN">
 <meta property="og:title" content="银河系 · 3D 实时星图">
-<meta property="og:description" content="打开浏览器就能漫游的实时 3D 银河系：22 万颗 GPU 粒子恒星、四条主旋臂、尘埃带与自动巡游，还能飞进太阳系近看八大行星、土星环与木星大红斑，手机和电脑都能看。">
+<meta property="og:description" content="打开浏览器就能漫游的实时 3D 银河系：22 万颗 GPU 粒子恒星、四条主旋臂与尘埃带；飞进太阳系近看八大行星、土星环与木星大红斑，阅读每个天体的详细档案，以及 206 个航天任务档案、发射时间轴和天文学思想长廊，手机和电脑都能看。">
 <meta property="og:url" content="https://yaoaibing.github.io/milky-way-3d/">
 <meta property="og:image" content="https://yaoaibing.github.io/milky-way-3d/assets/og-cover.jpg">
 <meta property="og:image:type" content="image/jpeg">
@@ -120,18 +120,23 @@ body.no-ui .hud, body.no-ui #loader{display:none !important}
 /* 星海图鉴面板 */
 #mask{position:absolute;inset:0;z-index:1;background:rgba(1,2,10,.58);opacity:0;pointer-events:none;transition:opacity .3s ease}
 #mask.on{opacity:1;pointer-events:auto}
-.archive{position:absolute;right:36px;top:36px;z-index:3;width:286px;padding:18px 20px 14px;border-radius:16px;
+.archive{position:absolute;right:36px;top:36px;z-index:3;width:286px;max-height:calc(100vh - 72px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(255,212,154,.26) transparent;padding:0 20px 14px;border-radius:16px;
   background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(18px) saturate(1.25);-webkit-backdrop-filter:blur(18px) saturate(1.25);
   box-shadow:0 24px 70px rgba(0,0,0,.42), inset 0 1px 0 rgba(255,255,255,.06);
   pointer-events:auto;transition:opacity .32s ease,transform .32s ease,visibility .32s}
+.archive::-webkit-scrollbar{width:5px}
+.archive::-webkit-scrollbar-thumb{background:rgba(255,212,154,.24);border-radius:99px}
+.archive::-webkit-scrollbar-track{background:transparent}
 .archive.closed{opacity:0;transform:translateY(-10px) scale(.985);pointer-events:none;visibility:hidden}
-.ar-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+.ar-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;padding-top:18px}
 .ar-head b{font-family:var(--serif);font-weight:600;font-size:14.5px;letter-spacing:.22em;color:#ffe8cb}
 .ar-head span{font-size:9px;letter-spacing:.24em;color:var(--dim)}
 #arClose{display:none;flex:none;width:26px;height:26px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.06);
   color:rgba(232,240,255,.85);font-size:12px;line-height:1;cursor:pointer;align-items:center;justify-content:center;padding:0}
-.ar-tabs{display:flex;gap:3px;margin:2px 0 12px;padding:3px;border-radius:999px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.06)}
-.ar-tabs button{flex:1;border:0;background:transparent;color:rgba(196,214,238,.62);font-size:11.5px;letter-spacing:.12em;padding:6px 0;border-radius:999px;cursor:pointer;transition:color .25s,background .25s,box-shadow .25s}
+.ar-tabs{position:sticky;top:0;z-index:6;display:flex;gap:3px;margin:2px 0 12px;padding:3px;border-radius:999px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.06)}
+.ar-tabs::before{content:'';position:absolute;inset:-12px -22px -11px;z-index:-1;background:rgba(8,12,24,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.archive.scrolled .ar-tabs::before{inset:-24px -24px -11px}
+.ar-tabs button{flex:1;border:0;background:transparent;color:rgba(196,214,238,.62);font-size:11px;letter-spacing:.05em;padding:6px 0;border-radius:999px;cursor:pointer;transition:color .25s,background .25s,box-shadow .25s;white-space:nowrap}
 .ar-tabs button.on{color:#ffe6c2;background:linear-gradient(140deg,rgba(255,214,160,.2),rgba(255,184,107,.07));box-shadow:inset 0 0 0 1px rgba(255,210,150,.32)}
 .ar-pane{display:none}
 .ar-pane.on{display:block;animation:arIn .32s ease}
@@ -167,27 +172,198 @@ body.no-ui .hud, body.no-ui #loader{display:none !important}
   padding:4px 10px;font-size:10.5px;letter-spacing:.1em;color:rgba(232,240,252,.8);transition:.25s}
 #qualityBtn:hover{background:rgba(255,212,154,.14);border-color:rgba(255,212,154,.4);color:#ffe6c2}
 
-/* 行星列表（图鉴 · 行星页） */
-.ar-planets{margin:8px 0 0;padding:0;list-style:none}
-.ar-planets li{border-top:1px solid rgba(255,255,255,.055)}
-.ar-planets li:first-child{border-top:0}
-.ar-planets button{display:flex;align-items:center;gap:9px;width:100%;padding:5.5px 7px;margin:1px 0;border:0;border-radius:9px;background:transparent;text-align:left;cursor:pointer;transition:background .2s,box-shadow .2s}
-.ar-planets button:hover{background:rgba(255,255,255,.055)}
-.ar-planets button.on{background:linear-gradient(120deg,rgba(255,214,160,.16),rgba(255,184,107,.04));box-shadow:inset 0 0 0 1px rgba(255,214,160,.26)}
-.ar-planets i{flex:none;width:8px;height:8px;border-radius:50%;background:var(--pc,#fff);box-shadow:0 0 9px var(--pc,#fff)}
-.ar-planets div{min-width:0;flex:1}
-.ar-planets b{display:block;font-weight:500;font-size:11.5px;letter-spacing:.1em;color:#f3f7ff}
-.ar-planets span{display:block;margin-top:1px;font-size:9.6px;letter-spacing:.03em;color:rgba(192,212,238,.58);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:300}
-.ar-planets button.on b{color:#ffe9cf}
+/* 行星档案（图鉴 · 行星页：可展开的详细说明卡片） */
+.ar-planets{margin:10px 0 0;padding:0;list-style:none}
+.pc{border-top:1px solid rgba(255,255,255,.07);padding:3px 0;transition:background .3s,box-shadow .3s;border-radius:12px}
+.pc:first-child{border-top:0}
+.pc.open{background:linear-gradient(165deg,rgba(255,214,160,.09),rgba(255,255,255,.02) 55%);box-shadow:inset 0 0 0 1px rgba(255,214,160,.17);margin:4px 0;padding:3px 0 9px}
+.pc.on .pc-t b{color:#ffe9cf}
+.pc-head{display:flex;align-items:center;gap:9px;width:100%;padding:8px 7px 5px;border:0;background:transparent;text-align:left;cursor:pointer;border-radius:10px}
+.pc-head:hover{background:rgba(255,255,255,.045)}
+.pc-dot{flex:none;width:9px;height:9px;border-radius:50%;background:var(--pc,#fff);box-shadow:0 0 10px var(--pc,#fff)}
+.pc-t{min-width:0;flex:1}
+.pc-t b{display:block;font-weight:500;font-size:12px;letter-spacing:.12em;color:#f3f7ff}
+.pc-t em{display:block;margin-top:2px;font-style:normal;font-size:8.8px;letter-spacing:.15em;color:rgba(192,212,238,.52);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pc-chev{flex:none;width:20px;height:20px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:rgba(255,255,255,.05);color:rgba(204,222,246,.62);font-size:9px;transition:transform .32s ease,background .3s,color .3s}
+.pc.open .pc-chev{transform:rotate(180deg);background:rgba(255,214,160,.16);color:#ffe3bd}
+.pc-tag{margin:0 9px 6px 25px;font-size:10.3px;line-height:1.68;letter-spacing:.02em;color:rgba(208,222,244,.7);font-weight:300}
+.pc-more{display:grid;grid-template-rows:0fr;transition:grid-template-rows .42s cubic-bezier(.22,.7,.2,1)}
+.pc-more>div{overflow:hidden;min-height:0}
+.pc.open .pc-more{grid-template-rows:1fr}
+.pc-in{padding:2px 9px 4px 25px}
+.pc-desc{margin:6px 0 0;padding-top:9px;border-top:1px dashed rgba(255,255,255,.1);font-size:10.4px;line-height:1.82;letter-spacing:.02em;color:rgba(204,220,242,.76);font-weight:300}
+.pc-stats{margin:8px 0 0}
+.pc-stats div{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:4.5px 0;border-top:1px solid rgba(255,255,255,.045)}
+.pc-stats dt{flex:none;font-size:9.3px;letter-spacing:.1em;color:rgba(190,210,238,.5)}
+.pc-stats dd{margin:0;font-size:10px;line-height:1.55;color:rgba(244,248,255,.92);text-align:right;letter-spacing:.02em;font-variant-numeric:tabular-nums}
+.pc-sec{margin-top:10px}
+.pc-sec h5{margin:0 0 5px;display:flex;align-items:center;gap:6px;font-size:9.4px;font-weight:500;letter-spacing:.24em;color:#ffd9a8}
+.pc-sec h5::before{content:'';width:3px;height:9px;border-radius:2px;background:linear-gradient(180deg,var(--gold),var(--gold2))}
+.pc-hl{margin:0;padding:0;list-style:none}
+.pc-hl li{position:relative;padding:3px 0 3px 11px;font-size:9.9px;line-height:1.7;letter-spacing:.01em;color:rgba(204,220,242,.78);font-weight:300}
+.pc-hl li::before{content:'';position:absolute;left:1px;top:8.5px;width:4px;height:4px;border-radius:50%;background:rgba(255,212,154,.72)}
+.pc-sats ul{margin:0;padding:0;list-style:none}
+.pc-sats li{display:flex;gap:8px;padding:5px 0;border-top:1px solid rgba(255,255,255,.045);align-items:flex-start}
+.pc-sats li:first-child{border-top:0}
+.pc-sats li>i{flex:none;width:7px;height:7px;margin-top:4px;border-radius:50%;background:var(--mc,#fff);box-shadow:0 0 8px var(--mc,#fff)}
+.pc-sats b{display:block;font-weight:500;font-size:10px;letter-spacing:.08em;color:#f2f7ff}
+.pc-sats b em{font-style:normal;font-weight:300;font-size:8px;letter-spacing:.14em;color:rgba(190,210,238,.45);margin-left:3px}
+.pc-sats span{display:block;margin-top:2px;font-size:9.4px;line-height:1.66;color:rgba(196,214,238,.66);font-weight:300}
+.pc-ex p{margin:0;font-size:9.6px;line-height:1.74;color:rgba(196,214,238,.68);font-weight:300}
+.pc-fly{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;margin-top:11px;padding:8px 10px;border-radius:10px;border:1px solid rgba(255,214,160,.34);
+  background:linear-gradient(120deg,rgba(255,214,160,.2),rgba(255,184,107,.07));color:#ffe6c2;font-size:10.6px;letter-spacing:.16em;cursor:pointer;transition:background .25s,border-color .25s,transform .2s}
+.pc-fly:hover{background:linear-gradient(120deg,rgba(255,214,160,.3),rgba(255,184,107,.12));border-color:rgba(255,214,160,.55)}
+.pc-fly:active{transform:scale(.985)}
+.pc-fly svg{width:12px;height:12px;flex:none}
 
-/* 行星锁定铭牌 */
-#bodyCap{position:absolute;left:50%;bottom:96px;width:max-content;max-width:calc(100vw - 32px);transform:translate(-50%,8px);opacity:0;transition:opacity .5s ease,transform .5s ease;text-align:center;pointer-events:none;
-  padding:9px 24px 10px;border-radius:16px;background:rgba(4,7,16,.5);border:1px solid rgba(160,200,255,.16);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
-#bodyCap.on{opacity:1;transform:translate(-50%,0)}
-body.touring #bodyCap{opacity:0}
-#bodyCap b{display:flex;align-items:center;justify-content:center;gap:8px;font-family:var(--serif);font-weight:600;font-size:16px;letter-spacing:.24em;color:#f2f7ff;text-shadow:0 2px 18px rgba(0,0,0,.95)}
-#bodyCap b i{flex:none;width:7px;height:7px;border-radius:50%;background:var(--pc,#fff);box-shadow:0 0 10px var(--pc,#fff)}
-#bodyCap span{display:block;margin-top:4px;font-size:10.5px;letter-spacing:.12em;color:rgba(204,220,244,.72)}
+/* 星球档案卡（锁定天体后左下角出现，可展开完整档案） */
+#bodyCap{position:absolute;left:36px;bottom:104px;z-index:5;width:min(376px,calc(100vw - 24px));padding:13px 15px 12px;border-radius:18px;
+  background:rgba(4,7,16,.7);border:1px solid rgba(160,200,255,.18);backdrop-filter:blur(16px) saturate(1.2);-webkit-backdrop-filter:blur(16px) saturate(1.2);
+  box-shadow:0 18px 54px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.06);
+  opacity:0;visibility:hidden;transform:translateY(10px);transition:opacity .5s ease,transform .5s ease,visibility .5s,width .3s ease;
+  pointer-events:none;text-align:left}
+#bodyCap.on{opacity:1;visibility:visible;transform:none;pointer-events:auto}
+body.touring #bodyCap{opacity:0 !important;visibility:hidden;pointer-events:none}
+#bodyCap.expanded{width:min(440px,calc(100vw - 24px))}
+.bc-head{display:flex;align-items:center;gap:10px}
+.bc-dot{flex:none;width:9px;height:9px;border-radius:50%;background:var(--pc,#fff);box-shadow:0 0 12px var(--pc,#fff)}
+.bc-t{flex:1;min-width:0}
+.bc-t b{display:block;font-family:var(--serif);font-weight:600;font-size:17px;letter-spacing:.2em;line-height:1.25;color:#f4f8ff;text-shadow:0 2px 18px rgba(0,0,0,.9)}
+.bc-t em{display:block;margin-top:3px;font-style:normal;font-size:9px;letter-spacing:.18em;color:rgba(198,216,242,.58);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bc-toggle{flex:none;display:flex;align-items:center;gap:5px;padding:6px 11px;border-radius:999px;border:1px solid rgba(255,214,160,.28);background:rgba(255,214,160,.1);color:#ffe3bd;font-size:10.5px;letter-spacing:.12em;cursor:pointer;transition:background .25s,border-color .25s}
+.bc-toggle:hover{background:rgba(255,214,160,.2);border-color:rgba(255,214,160,.5)}
+.bc-arrow{display:inline-block;font-style:normal;font-size:9px;transition:transform .3s ease}
+#bodyCap.expanded .bc-arrow{transform:rotate(180deg)}
+.bc-tag{margin:9px 0 0;font-size:11px;line-height:1.7;letter-spacing:.04em;color:rgba(222,232,248,.86);font-weight:300}
+.bc-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.bc-chips span{display:flex;flex-direction:column;gap:2px;flex:1 1 0;min-width:86px;padding:7px 9px 8px;border-radius:10px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.06)}
+.bc-chips em{font-style:normal;font-size:8.5px;letter-spacing:.16em;color:rgba(190,210,238,.5)}
+.bc-chips b{font-weight:400;font-size:10.8px;line-height:1.4;letter-spacing:.02em;color:#f3f7ff}
+.bc-more{display:grid;grid-template-rows:0fr;transition:grid-template-rows .42s cubic-bezier(.22,.7,.2,1),margin-top .42s ease}
+.bc-wrap{overflow:hidden;min-height:0}
+#bodyCap.expanded .bc-more{grid-template-rows:1fr;margin-top:11px}
+.bc-scroll{max-height:min(46vh,430px);overflow-y:auto;overscroll-behavior:contain;padding:12px 8px 2px 0;border-top:1px solid rgba(255,255,255,.09);
+  scrollbar-width:thin;scrollbar-color:rgba(255,212,154,.28) transparent;touch-action:pan-y}
+.bc-scroll::-webkit-scrollbar{width:4px}
+.bc-scroll::-webkit-scrollbar-thumb{background:rgba(255,212,154,.26);border-radius:99px}
+.bc-scroll::-webkit-scrollbar-track{background:transparent}
+.bc-desc{margin:0;font-size:11px;line-height:1.85;letter-spacing:.03em;color:rgba(204,220,242,.78);font-weight:300}
+.bc-stats{display:grid;grid-template-columns:1fr 1fr;gap:7px 12px;margin:11px 0 0;padding:10px 0 0;border-top:1px dashed rgba(255,255,255,.09)}
+.bc-stats div{min-width:0}
+.bc-stats dt{font-size:8.6px;letter-spacing:.14em;color:rgba(190,210,238,.48)}
+.bc-stats dd{margin:2px 0 0;font-size:10.2px;line-height:1.5;color:rgba(244,248,255,.92);letter-spacing:.02em}
+.bc-block{margin-top:12px}
+.bc-block h5{margin:0 0 6px;display:flex;align-items:center;gap:7px;font-size:10px;font-weight:500;letter-spacing:.22em;color:#ffd9a8}
+.bc-block h5::before{content:'';width:3px;height:10px;border-radius:2px;background:linear-gradient(180deg,var(--gold),var(--gold2))}
+.bc-hl{margin:0;padding:0;list-style:none}
+.bc-hl li{position:relative;padding:3px 0 3px 12px;font-size:10.6px;line-height:1.72;letter-spacing:.02em;color:rgba(206,222,244,.8);font-weight:300}
+.bc-hl li::before{content:'';position:absolute;left:1px;top:9px;width:4px;height:4px;border-radius:50%;background:rgba(255,212,154,.75)}
+.bc-sats ul{margin:0;padding:0;list-style:none}
+.bc-sats li{display:flex;gap:9px;padding:6px 0;border-top:1px solid rgba(255,255,255,.045);align-items:flex-start}
+.bc-sats li:first-child{border-top:0;padding-top:1px}
+.bc-sats li>i{flex:none;width:7px;height:7px;margin-top:5px;border-radius:50%;background:var(--mc,#fff);box-shadow:0 0 8px var(--mc,#fff)}
+.bc-sats b{display:block;font-weight:500;font-size:10.8px;letter-spacing:.08em;color:#f2f7ff}
+.bc-sats b em{font-style:normal;font-weight:300;font-size:8.4px;letter-spacing:.14em;color:rgba(190,210,238,.45);margin-left:4px}
+.bc-sats span{display:block;margin-top:2px;font-size:10px;line-height:1.68;color:rgba(196,214,238,.68);font-weight:300}
+.bc-ex p{margin:0;font-size:10.2px;line-height:1.74;color:rgba(196,214,238,.7);font-weight:300}
+.bc-actions{display:flex;gap:8px;margin-top:13px;padding-top:11px;border-top:1px solid rgba(255,255,255,.08)}
+.bc-act{flex:1;padding:8px 8px;border-radius:10px;border:1px solid rgba(255,255,255,.13);background:rgba(255,255,255,.05);color:rgba(228,238,252,.86);font-size:10.4px;letter-spacing:.08em;cursor:pointer;transition:background .25s,border-color .25s,color .25s}
+.bc-act:hover{background:rgba(255,214,160,.14);border-color:rgba(255,214,160,.4);color:#ffe6c2}
+
+/* ===== 人类航天档案（图鉴 · 航天页） ===== */
+.ms-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:11px 0 0}
+.ms-stats div{padding:8px 6px 7px;border-radius:10px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.065);text-align:center}
+.ms-stats b{display:block;font-family:var(--serif);font-weight:600;font-size:19px;line-height:1.15;color:#ffe2ba;font-variant-numeric:tabular-nums}
+.ms-stats span{display:block;margin-top:2px;font-size:8.8px;letter-spacing:.1em;color:rgba(190,210,238,.55)}
+.ms-tl{margin-top:10px;padding:10px 11px 8px;border-radius:12px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.06)}
+.ms-tl-head{display:flex;align-items:baseline;gap:8px}
+.ms-tl-head b{flex:none;font-family:var(--serif);font-weight:600;font-size:21px;letter-spacing:.06em;color:#f4f8ff;font-variant-numeric:tabular-nums;line-height:1}
+.ms-tl-head span{flex:1;min-width:0;font-size:9.2px;letter-spacing:.02em;color:rgba(196,214,240,.62);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#msPlay{flex:none;padding:4px 9px;border-radius:999px;border:1px solid rgba(255,214,160,.3);background:rgba(255,214,160,.1);color:#ffe3bd;font-size:9.6px;letter-spacing:.06em;cursor:pointer;transition:background .2s,border-color .2s}
+#msPlay:hover{background:rgba(255,214,160,.2)}
+#msPlay.on{background:rgba(255,214,160,.26);border-color:rgba(255,214,160,.55)}
+.ms-range{display:block;width:100%;height:20px;margin:6px 0 0;background:transparent;cursor:pointer;-webkit-appearance:none;appearance:none;touch-action:pan-y}
+.ms-range:focus{outline:none}
+.ms-range::-webkit-slider-runnable-track{height:4px;border-radius:99px;background:linear-gradient(90deg,#ffcf8f var(--fill,0%),rgba(255,255,255,.13) var(--fill,0%))}
+.ms-range::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:14px;height:14px;margin-top:-5px;border-radius:50%;background:#ffe3bd;border:2px solid #1a1408;box-shadow:0 0 12px rgba(255,203,130,.85);cursor:pointer}
+.ms-range::-moz-range-track{height:4px;border-radius:99px;background:rgba(255,255,255,.13)}
+.ms-range::-moz-range-progress{height:4px;border-radius:99px;background:#ffcf8f}
+.ms-range::-moz-range-thumb{width:11px;height:11px;border-radius:50%;background:#ffe3bd;border:2px solid #1a1408;box-shadow:0 0 12px rgba(255,203,130,.85);cursor:pointer}
+.ms-ticks{display:flex;justify-content:space-between;margin-top:1px;font-size:8.2px;letter-spacing:.04em;color:rgba(185,205,232,.42);font-variant-numeric:tabular-nums}
+.ms-filters{display:flex;gap:5px;margin-top:10px;overflow-x:auto;padding-bottom:3px;scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-x}
+.ms-filters::-webkit-scrollbar{display:none}
+.ms-filters button{flex:none;padding:4.5px 9px;border-radius:999px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);color:rgba(202,220,244,.68);font-size:9.8px;letter-spacing:.05em;cursor:pointer;transition:all .2s;white-space:nowrap}
+.ms-filters button:hover{color:#fff}
+.ms-filters button.on{color:#ffe6c2;background:linear-gradient(140deg,rgba(255,214,160,.2),rgba(255,184,107,.07));border-color:rgba(255,214,160,.4)}
+.ms-count{margin:8px 2px 0;font-size:9.2px;letter-spacing:.07em;color:rgba(190,210,238,.5)}
+.ms-list{max-height:min(44vh,420px);overflow-y:auto;overscroll-behavior:contain;margin:6px 0 0;padding:0 5px 0 0;list-style:none;scrollbar-width:thin;scrollbar-color:rgba(255,212,154,.26) transparent;touch-action:pan-y}
+.ms-list::-webkit-scrollbar{width:4px}
+.ms-list::-webkit-scrollbar-thumb{background:rgba(255,212,154,.24);border-radius:99px}
+.ms-empty{padding:20px 8px;text-align:center;font-size:10.5px;letter-spacing:.06em;color:rgba(190,210,238,.5);line-height:1.9}
+.ms{border-top:1px solid rgba(255,255,255,.065);padding:2px 0;transition:background .25s,box-shadow .25s;border-radius:11px}
+.ms:first-child{border-top:0}
+.ms.open{background:linear-gradient(165deg,rgba(164,200,255,.09),rgba(255,255,255,.02) 55%);box-shadow:inset 0 0 0 1px rgba(164,200,255,.2);margin:4px 0;padding:2px 0 8px}
+.ms-head{display:flex;align-items:flex-start;gap:8px;width:100%;padding:7px 7px 4px;border:0;background:transparent;text-align:left;cursor:pointer;border-radius:10px}
+.ms-head:hover{background:rgba(255,255,255,.04)}
+.ms-ico{flex:none;width:20px;height:20px;margin-top:1px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:9.5px;font-weight:500;color:#d9e8ff;background:rgba(164,200,255,.12);border:1px solid rgba(164,200,255,.2)}
+.ms-ico[data-cat="MOON"]{color:#e8e2d4;background:rgba(220,212,196,.12);border-color:rgba(220,212,196,.24)}
+.ms-ico[data-cat="MARS"]{color:#ffb49a;background:rgba(255,150,120,.13);border-color:rgba(255,150,120,.26)}
+.ms-ico[data-cat="DEEP_SPACE"],.ms-ico[data-cat="OUTER"]{color:#c9b8ff;background:rgba(180,150,255,.13);border-color:rgba(180,150,255,.26)}
+.ms-ico[data-cat="SOLAR"]{color:#ffd592;background:rgba(255,200,130,.13);border-color:rgba(255,200,130,.26)}
+.ms-t{flex:1;min-width:0}
+.ms-t b{display:block;font-weight:500;font-size:11.2px;line-height:1.35;letter-spacing:.06em;color:#f3f7ff}
+.ms-t b em{font-style:normal;font-weight:300;font-size:8.4px;letter-spacing:.08em;color:rgba(190,210,238,.45);margin-left:5px;white-space:nowrap}
+.ms-t .ms-meta{display:block;margin-top:2px;font-size:8.8px;letter-spacing:.05em;color:rgba(192,212,238,.5);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ms-st{flex:none;margin-top:1px;padding:2.5px 6px;border-radius:999px;font-size:8.2px;letter-spacing:.04em;white-space:nowrap;border:1px solid transparent}
+.ms-st.s-op{color:#a9f0cf;background:rgba(110,230,180,.1);border-color:rgba(110,230,180,.24)}
+.ms-st.s-done{color:rgba(200,216,238,.62);background:rgba(255,255,255,.045);border-color:rgba(255,255,255,.09)}
+.ms-st.s-end{color:rgba(255,190,160,.78);background:rgba(255,150,110,.08);border-color:rgba(255,150,110,.18)}
+.ms-goal{margin:0 8px 6px 35px;font-size:10.2px;line-height:1.62;letter-spacing:.02em;color:rgba(210,224,244,.76);font-weight:300}
+.ms-more{display:grid;grid-template-rows:0fr;transition:grid-template-rows .4s cubic-bezier(.22,.7,.2,1)}
+.ms-more>div{overflow:hidden;min-height:0}
+.ms.open .ms-more{grid-template-rows:1fr}
+.ms-in{padding:4px 9px 2px 35px}
+.ms-sec{margin-top:9px;padding-top:8px;border-top:1px dashed rgba(255,255,255,.09)}
+.ms-sec:first-child{margin-top:2px;border-top:0;padding-top:0}
+.ms-sec h5{margin:0 0 4px;display:flex;align-items:center;gap:6px;font-size:9px;font-weight:500;letter-spacing:.22em;color:#ffd9a8}
+.ms-sec h5::before{content:'';width:3px;height:8px;border-radius:2px;background:linear-gradient(180deg,var(--gold),var(--gold2))}
+.ms-sec p{margin:0;font-size:10px;line-height:1.78;letter-spacing:.02em;color:rgba(204,220,242,.78);font-weight:300}
+.ms-kv{margin:0}
+.ms-kv div{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:3.5px 0;border-top:1px solid rgba(255,255,255,.04)}
+.ms-kv div:first-child{border-top:0}
+.ms-kv dt{flex:none;font-size:9px;letter-spacing:.06em;color:rgba(190,210,238,.5)}
+.ms-kv dd{margin:0;font-size:9.6px;line-height:1.5;color:rgba(244,248,255,.92);text-align:right}
+.ms-tl-list{margin:0;padding:0;list-style:none}
+.ms-tl-list li{position:relative;padding:0 0 7px 13px;font-size:9.5px;line-height:1.6;color:rgba(204,220,242,.78);font-weight:300}
+.ms-tl-list li::before{content:'';position:absolute;left:2px;top:5px;width:5px;height:5px;border-radius:50%;background:#ffd49a;box-shadow:0 0 6px rgba(255,212,154,.7)}
+.ms-tl-list li::after{content:'';position:absolute;left:4px;top:13px;bottom:-1px;width:1px;background:rgba(255,212,154,.22)}
+.ms-tl-list li:last-child{padding-bottom:0}
+.ms-tl-list li:last-child::after{display:none}
+.ms-tl-list b{display:block;font-weight:400;font-size:8.4px;letter-spacing:.08em;color:rgba(255,214,160,.82);font-variant-numeric:tabular-nums}
+.ms-src{display:inline-flex;align-items:center;gap:5px;margin-top:3px;font-size:9.4px;letter-spacing:.04em;color:#a8c8ff;text-decoration:none;border-bottom:1px dashed rgba(168,200,255,.35)}
+.ms-src:hover{color:#d6e6ff}
+
+/* ===== 天文学思想长廊 ===== */
+.qt-wrap{margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.08)}
+.qt-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:6px}
+.qt-head b{font-family:var(--serif);font-weight:600;font-size:12px;letter-spacing:.16em;color:#ffe2ba}
+.qt-head em{font-style:normal;font-size:7.6px;letter-spacing:.12em;color:rgba(190,210,238,.4)}
+.qt-list{margin:0;padding:0;list-style:none}
+.qt-item{padding:9px 0;border-top:1px solid rgba(255,255,255,.055)}
+.qt-item:first-child{border-top:0;padding-top:2px}
+.qt-item blockquote{margin:0;font-family:var(--serif);font-weight:600;font-size:11.4px;line-height:1.7;letter-spacing:.06em;color:#ffe9cf}
+.qt-item blockquote::before{content:'“';color:rgba(255,214,160,.55)}
+.qt-item blockquote::after{content:'”';color:rgba(255,214,160,.55)}
+.qt-item q{display:block;margin-top:4px;quotes:none;font-size:9.6px;line-height:1.62;letter-spacing:.02em;color:rgba(196,214,238,.62);font-weight:300}
+.qt-item q::before{content:'“'}
+.qt-item q::after{content:'”'}
+.qt-by{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;margin-top:5px;font-size:8.8px;letter-spacing:.05em;color:rgba(190,210,238,.5)}
+.qt-by b{font-weight:500;color:rgba(244,248,255,.8);letter-spacing:.08em}
+.qt-flag{padding:1.5px 5px;border-radius:99px;font-size:7.8px;letter-spacing:.03em;border:1px solid rgba(255,255,255,.1);color:rgba(196,214,238,.55);white-space:nowrap}
+.qt-flag.attributed{color:#ffd9a8;border-color:rgba(255,214,160,.26);background:rgba(255,214,160,.06)}
+.qt-flag.disputed{color:#ffb0a0;border-color:rgba(255,140,120,.3);background:rgba(255,140,120,.07)}
+.qt-src{color:#9fc0ff;text-decoration:none;border-bottom:1px dashed rgba(159,192,255,.3)}
+.qt-src:hover{color:#d6e6ff}
 
 /* 底部视角坞 */
 .dock{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);display:flex;gap:4px;padding:6px;border-radius:999px;
@@ -310,9 +486,17 @@ body.touring #toast{bottom:calc(188px + env(safe-area-inset-bottom, 0px))}
   .lb-planet .lb-txt b{font-size:10px;letter-spacing:.08em}
   .lb-planet .lb-txt span{display:none}
   .lb-planet .lb-ring{left:-6px;top:-6px;width:12px;height:12px}
-  #bodyCap{bottom:calc(80px + env(safe-area-inset-bottom, 0px));padding:7px 16px 8px}
-  #bodyCap b{font-size:14px;letter-spacing:.18em}
-  #bodyCap span{font-size:9.5px;letter-spacing:.06em}
+  #bodyCap{left:8px;right:8px;bottom:calc(72px + env(safe-area-inset-bottom, 0px));width:auto;padding:11px 13px 10px;border-radius:16px}
+  #bodyCap.expanded{width:auto}
+  .bc-t b{font-size:15px;letter-spacing:.16em}
+  .bc-tag{font-size:10.4px;margin-top:7px}
+  .bc-chips{gap:5px;margin-top:8px}
+  .bc-chips span{padding:6px 8px 7px;min-width:80px}
+  .bc-chips b{font-size:10px}
+  .bc-scroll{max-height:36vh}
+  .bc-stats{gap:6px 10px}
+  .bc-act{font-size:10px;letter-spacing:.04em}
+  .ms-list{max-height:40vh}
   .archive{top:74px;right:12px}
 }
 @media (max-height:620px){
@@ -331,9 +515,12 @@ body.touring #toast{bottom:calc(188px + env(safe-area-inset-bottom, 0px))}
   .lb-sun .lb-txt span{display:none}
   .lb-planet .lb-txt span{display:none}
   .lb-planet .lb-txt b{font-size:10px;letter-spacing:.08em}
-  #bodyCap{bottom:calc(72px + env(safe-area-inset-bottom, 0px));padding:6px 14px 7px}
-  #bodyCap b{font-size:13px}
-  #bodyCap span{display:none}
+  #bodyCap{left:12px;bottom:calc(62px + env(safe-area-inset-bottom, 0px));width:min(330px,calc(100vw - 24px));padding:9px 12px 9px}
+  #bodyCap.expanded{width:min(380px,calc(100vw - 24px))}
+  .bc-chips{display:none}
+  .bc-tag{margin-top:2px;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .bc-t b{font-size:14px}
+  .bc-scroll{max-height:32vh}
   #toast{bottom:calc(74px + env(safe-area-inset-bottom, 0px))}
   #tourCap{bottom:calc(76px + env(safe-area-inset-bottom, 0px))}
   #tourCap span{font-size:10px;margin-top:3px}
@@ -369,6 +556,7 @@ body.touring #toast{bottom:calc(188px + env(safe-area-inset-bottom, 0px))}
       <button type="button" data-tab="arms" role="tab" aria-selected="false">旋臂</button>
       <button type="button" data-tab="core" role="tab" aria-selected="false">银心</button>
       <button type="button" data-tab="planets" role="tab" aria-selected="false">行星</button>
+      <button type="button" data-tab="space" role="tab" aria-selected="false">航天</button>
       <button type="button" data-tab="guide" role="tab" aria-selected="false">指南</button>
     </div>
     <div class="ar-pane on" data-pane="data">
@@ -406,15 +594,46 @@ body.touring #toast{bottom:calc(188px + env(safe-area-inset-bottom, 0px))}
       <p class="ar-note">可见光被银盘上浓密的尘埃遮挡，因此银心在光学望远镜里是一片暗带；本作中它由金色核球与中央亮棒呈现。</p>
     </div>
     <div class="ar-pane" data-pane="planets">
-      <p class="ar-txt">太阳系以<b>太阳</b>为中心，八大行星各自沿轨道公转，外侧还有矮行星冥王星。点击任意天体，镜头会飞近并持续跟随它——在画面里直接点行星或标签也可以。</p>
+      <p class="ar-txt">太阳系以<b>太阳</b>为中心，八大行星各自沿轨道公转，外侧还有矮行星冥王星。点任意天体即可展开它的<b>详细档案</b>——真实天文参数、看点与主要卫星；再点「飞近观察」，镜头会飞近并持续跟随。</p>
       <ul class="ar-planets" id="planetList"></ul>
-      <p class="ar-note">行星大小、间距与公转速度均已艺术化压缩，以便同屏观赏；颜色与地貌特征依据探测器影像程序化生成。</p>
+      <p class="ar-note">行星大小、间距与公转速度均已艺术化压缩，以便同屏观赏；颜色与地貌依据探测器影像程序化生成，档案数据为真实天文参数的近似值。</p>
+    </div>
+    <div class="ar-pane" data-pane="space">
+      <p class="ar-txt">人类在太阳系的<b>造物图谱</b>：收录 1957 年至今 <b>206 个航天器与任务</b>，从第一颗人造卫星到深空探测器。拖动时间轴回看任意年代的太空版图，点开任意任务展开它的档案。</p>
+      <div class="ms-stats">
+        <div><b id="msTotal">206</b><span>收录对象</span></div>
+        <div><b id="msActive">80</b><span>仍在工作</span></div>
+        <div><b id="msDeep">15</b><span>深空探测器</span></div>
+      </div>
+      <div class="ms-tl">
+        <div class="ms-tl-head">
+          <b id="msYear">2025</b>
+          <span id="msYearNote">206 次发射 · 80 在役</span>
+          <button id="msPlay" type="button" title="按年代回放">▶ 回放</button>
+        </div>
+        <input class="ms-range" id="msRange" type="range" min="1957" max="2025" step="1" value="2025" aria-label="发射年份时间轴">
+        <div class="ms-ticks"><span>1957</span><span>1970</span><span>1990</span><span>2010</span><span>2025</span></div>
+      </div>
+      <div class="ms-filters" id="msFilters">
+        <button type="button" data-fk="ALL" class="on">全部</button>
+        <button type="button" data-fk="ACTIVE">仍在工作</button>
+        <button type="button" data-fk="CREWED">载人</button>
+        <button type="button" data-fk="MOON">月球</button>
+        <button type="button" data-fk="MARS">火星</button>
+        <button type="button" data-fk="DEEP">深空</button>
+        <button type="button" data-fk="TELESCOPE">望远镜</button>
+      </div>
+      <div class="ms-count" id="msCount"></div>
+      <ul class="ms-list" id="msList"></ul>
+      <p class="ar-note">航天档案与「天文学思想长廊」整理自 Solar Atlas（solar-system-atlas.pages.dev），任务状态与数据截至 2026 年；轨道高度与画面位置均为示意。</p>
     </div>
     <div class="ar-pane" data-pane="guide">
       <ul class="ar-tips">
         <li><em>拖动</em><span>旋转视角，松手后带惯性滑行；右键或双指拖动平移</span></li>
         <li><em>滚轮 / 双指</em><span>缩放，从星系全景一路推进到银心与行星表面</span></li>
-        <li><em>行星</em><span>点按画面中的行星、标签或图鉴「行星」页，镜头飞近并锁定跟随</span></li>
+        <li><em>行星</em><span>点按画面中的行星或标签，镜头飞近并锁定跟随；左下角弹出它的档案卡</span></li>
+        <li><em>详细档案</em><span>图鉴「行星」页点任意天体展开完整档案（参数 · 看点 · 卫星 · 探测）；锁定后点左下角卡片上的「档案」也能展开全文</span></li>
+        <li><em>航天</em><span>图鉴「航天」页收录 206 个航天器：拖时间轴看任意年代的发射记录，点任务展开档案</span></li>
         <li><em>双击</em><span>随时回到银河全景视角</span></li>
         <li><em>1 – 5</em><span>全景 · 俯视 · 侧视 · 银心 · 太阳系</span></li>
         <li><em>巡游 / T</em><span>底部「巡游」按钮，自动依次飞越五个视角</span></li>
@@ -423,6 +642,11 @@ body.touring #toast{bottom:calc(188px + env(safe-area-inset-bottom, 0px))}
         <li><em>I / H</em><span>开关图鉴面板 / 隐藏全部界面进入纯净模式</span></li>
         <li><em>F / S</em><span>全屏沉浸 / 保存当前画面为 PNG 星图</span></li>
       </ul>
+      <div class="qt-wrap">
+        <div class="qt-head"><b>天文学思想长廊</b><em>ASTRONOMICAL VOICES</em></div>
+        <ul class="qt-list" id="quoteList"></ul>
+        <p class="ar-note">引文与出处来自 Solar Atlas；标注「归属存疑」的句子为流传甚广但缺乏一手文献的说法。</p>
+      </div>
       <p class="ar-note">画面由 WebGL2 实时计算：22 万余颗 GPU 粒子恒星与星云均按银河系结构比例程序化生成，太阳系行星则由解析光线求交的球体与光环实时着色，属于艺术化科学可视化，并非真实星表定位。</p>
     </div>
   </aside>
@@ -476,7 +700,7 @@ body.touring #toast{bottom:calc(188px + env(safe-area-inset-bottom, 0px))}
   </div>
 
   <div id="tourCap" aria-live="polite"><b></b><span></span></div>
-  <div id="bodyCap" aria-live="polite"><b></b><span></span></div>
+  <div id="bodyCap" aria-live="polite"></div>
 
   <div class="hints">
     <span><kbd>拖拽</kbd>旋转</span>
@@ -1881,6 +2105,112 @@ const SOLAR = [
 ];
 SOLAR.forEach(b => { b.rgb = hexRGB(b.color); });
 
+/* ---- 天体详细档案（图鉴「行星」页与锁定星球后的档案卡共用） ---- */
+const MOON_DOCS = {
+  moon:     { name: '月球',   en: 'MOON',     text: '地球唯一的天然卫星，直径约 3,474 公里；被潮汐锁定，永远以同一面朝向地球，正以约 3.8 厘米/年缓慢远离。1969 年阿波罗 11 号在此留下人类足迹。' },
+  io:       { name: '木卫一', en: 'IO',       text: '直径约 3,643 公里，太阳系火山活动最剧烈的天体：400 多座活火山把表面染成明黄色的硫磺地貌，绕木星一圈只需 1.77 天。' },
+  europa:   { name: '木卫二', en: 'EUROPA',   text: '直径约 3,122 公里，冰壳下藏着全球性液态海洋，总水量约为地球海洋的两倍，是寻找地外生命的头号目标，表面布满红褐色裂纹。' },
+  ganymede: { name: '木卫三', en: 'GANYMEDE', text: '直径约 5,268 公里，太阳系最大的卫星（比水星还大），也是唯一拥有自身磁场的卫星。' },
+  callisto: { name: '木卫四', en: 'CALLISTO', text: '直径约 4,821 公里，太阳系撞击坑最密集的天体之一，古老地表约有 40 亿年历史，深处可能藏着地下咸水海洋。' },
+  titan:    { name: '土卫六', en: 'TITAN',    text: '直径约 5,150 公里，太阳系第二大卫星，唯一拥有浓厚氮气大气的卫星；橙色雾霾之下有液态甲烷的湖泊与河流，2005 年惠更斯号曾在此着陆。' },
+};
+const BODY_DOCS = {
+  sun: {
+    en: 'SUN', type: '恒星 · G2V 主序星',
+    tag: '太阳系质量与能量的中心，独自占据整个太阳系 99.86% 的质量。',
+    desc: '太阳是一颗约 46 亿岁的 G 型主序星，核心每秒把约 6 亿吨氢聚变为氦，释放出的光和热滋养着整个行星系统。它的磁场驱动着平均 11 年一轮的太阳活动周，黑子、耀斑与日冕物质抛射都由此而来。作为银河系上千亿颗恒星中普通的一员，它带着八大行星以约 220 km/s 绕银心运行，约 2.3 亿年转完一圈。',
+    chips: [['表面温度', '5,500 ℃'], ['直径', '139.2 万公里'], ['年龄', '约 46 亿年']],
+    stats: [['直径', '约 139.2 万公里（109 个地球）'], ['质量', '约 1.99×10³⁰ kg（33.3 万个地球）'], ['表面温度', '约 5,500 ℃'], ['核心温度', '约 1,500 万 ℃'], ['自转周期', '赤道约 25 天 · 两极约 35 天'], ['主要成分', '氢约 73% · 氦约 25%'], ['距地球', '约 1.496 亿公里（1 AU）'], ['绕银心周期', '约 2.3 亿年']],
+    highlights: ['画面中的日面米粒组织与明暗斑块，由程序化噪声实时生成，对应太阳对流层的热对流。', '向外延伸的暖金色日冕辉光，对应日全食时肉眼可见的百万度等离子体大气。', '太阳并非静止：整个太阳系正随银盘以约 220 km/s 绕银心运行，这里就是你在银河系中的位置。'],
+    explore: '帕克太阳探测器（2018 年发射，多次穿越日冕创下距日最近纪录）、SOHO（1995 年至今全天候监测太阳）、中国「羲和号」（2021 年首颗太阳探测卫星）与「夸父一号」。',
+  },
+  mercury: {
+    en: 'MERCURY', type: '类地行星',
+    tag: '太阳系最小、公转最快的行星，也是昼夜温差最极端的世界。',
+    desc: '水星直径只有地球的 38%，引力不足以留住厚重大气，只在表层裹着一层极稀薄的外逸层。向阳面被烤到约 430 ℃，背阴面却骤降到约 −180 ℃，昼夜温差超过 600 ℃。它的表面布满环形山，地貌酷似月球；直径约 1,550 公里的卡洛里盆地，是约 39 亿年前一次巨型撞击留下的疤痕。',
+    chips: [['直径', '4,879 公里'], ['公转', '88 天'], ['卫星', '无']],
+    stats: [['直径', '约 4,879 公里'], ['质量', '0.055 个地球'], ['距日', '约 5,790 万公里（0.39 AU）'], ['公转周期', '约 88 天'], ['自转周期', '约 58.6 天（3:2 轨道共振）'], ['表面温度', '−180 ℃ ~ 430 ℃'], ['卫星', '无'], ['大气', '极稀薄外逸层（氧、钠、氢、氦）']],
+    highlights: ['自转 58.6 天、公转 88 天：水星上从日出到下一次日出，长达 176 个地球日。', '布满撞击坑的灰色表面对应信使号拍到的地貌；极区永久阴影坑中可能藏有水冰。', '它是一颗「铁心」行星：巨大的铁核占了半径的 85% 左右。'],
+    explore: '水手 10 号（1974–75 年三次飞掠）、信使号 MESSENGER（2011–2015 年环绕探测）、贝皮可伦坡号 BepiColombo（2018 年发射，计划 2026 年进入环水星轨道）。',
+  },
+  venus: {
+    en: 'VENUS', type: '类地行星',
+    tag: '大小与地球最接近，却是 465 ℃ 的超级温室炼狱。',
+    desc: '金星半径约为地球的 95%，但约 96% 二氧化碳的浓厚大气造成失控温室效应，地表温度常年保持在约 465 ℃，足以熔化铅，气压高达地球的 92 倍。厚约 20 公里的硫酸云层把地表完全遮蔽，云顶高层大气却以约 4 天绕行一周，形成「超级旋转」。它自转极慢且方向与公转相反——在金星上，太阳从西边升起。',
+    chips: [['直径', '12,104 公里'], ['公转', '225 天'], ['卫星', '无']],
+    stats: [['直径', '约 12,104 公里'], ['质量', '0.815 个地球'], ['距日', '约 1.082 亿公里（0.72 AU）'], ['公转周期', '约 225 天'], ['自转周期', '约 243 天（逆向自转）'], ['地表温度', '约 465 ℃（昼夜几乎无差）'], ['地表气压', '约 92 个地球大气压'], ['大气', '二氧化碳 96% · 氮气 3.5% · 硫酸云']],
+    highlights: ['一天比一年还长：自转 243 天，公转 225 天，而且自转方向与其它行星相反。', '画面中的淡金色云雾对应遮天蔽日的硫酸云层，云顶风速可达 360 km/h。', '它曾是探测热点：1970 年苏联金星 7 号首次在金星表面软着陆并回传数据。'],
+    explore: '苏联金星系列（金星 7 号首次软着陆）、麦哲伦号（1990–94 年用雷达穿透云层测绘 98% 地表）、日本「拂晓号」（2015 年入轨）、ESA「展望号 EnVision」（2030 年代发射）。',
+  },
+  earth: {
+    en: 'EARTH', type: '类地行星 · 宜居世界',
+    tag: '71% 表面被液态水覆盖，目前已知宇宙中唯一孕育生命的家园。',
+    desc: '地球是太阳系中密度最大的行星，拥有铁镍核心、硅酸盐地幔与可移动的岩石圈板块，板块运动塑造了大陆与山脉。适中的日地距离、恰好的质量和强磁场共同保住了液态水与浓密大气，也挡住了太阳风。约 23.4° 的自转轴倾角带来四季更替，从太空望去，它是一颗被云层与大气辉光包裹的蓝色星球。',
+    chips: [['直径', '12,742 公里'], ['公转', '365.26 天'], ['卫星', '1 颗']],
+    stats: [['直径', '约 12,742 公里'], ['质量', '5.97×10²⁴ kg'], ['距日', '约 1.496 亿公里（1 AU）'], ['公转周期', '365.256 天'], ['自转周期', '23 时 56 分 4 秒'], ['平均温度', '约 15 ℃'], ['卫星', '1 颗 · 月球'], ['大气', '氮气 78% · 氧气 21% · 氩 0.9% · 二氧化碳 0.04%']],
+    highlights: ['蓝色海洋、绿褐大陆与白色云系全部由程序化噪声实时生成，云层在缓慢漂移。', '星球边缘的淡蓝色光晕对应大气散射与晨昏蒙影；旁边那颗灰色小球是月球，正沿自身轨道绕行。', '23.4° 的轴倾角造就四季；月球被潮汐锁定，永远以同一面朝向地球。'],
+    explore: '阿波罗 11 号首次载人登月（1969 年）、国际空间站与中国天宫空间站、旅行者 1 号在 60 亿公里外拍下的「暗淡蓝点」（1990 年）。',
+  },
+  mars: {
+    en: 'MARS', type: '类地行星',
+    tag: '铁锈色的荒漠世界，拥有太阳系最高的火山与最长的峡谷。',
+    desc: '火星表面的橙红色来自岩石与尘埃中的氧化铁。它拥有太阳系最高的火山——奥林帕斯山，高约 22 公里，接近珠穆朗玛峰的三倍；还有绵延约 4,000 公里的水手号峡谷。稀薄的二氧化碳大气（气压不足地球的 1%）让液态水难以稳定存在，但极冠的干冰与水冰、古河道和三角洲都表明它曾经温暖湿润。',
+    chips: [['直径', '6,779 公里'], ['公转', '687 天'], ['卫星', '2 颗']],
+    stats: [['直径', '约 6,779 公里'], ['质量', '0.107 个地球'], ['距日', '约 2.28 亿公里（1.52 AU）'], ['公转周期', '约 687 天'], ['自转周期', '约 24 时 37 分'], ['平均温度', '约 −63 ℃'], ['卫星', '2 颗 · 火卫一、火卫二'], ['大气', '二氧化碳 95% · 极稀薄']],
+    highlights: ['暗色区域与峡谷条纹对应大瑟提斯等真实反照率特征，两极的白色小帽是极冠冰。', '一天只比地球长 39 分钟，轴倾角 25.2° 也带来分明的四季。', '中国「祝融号」于 2021 年在乌托邦平原成功着陆，美国「好奇号」「毅力号」仍在持续探测。'],
+    explore: '海盗 1/2 号（1976 年首次成功着陆）、好奇号（2012 年至今）、毅力号（2021 年至今采集样本）、天问一号 / 祝融号（2021 年）、机智号直升机（2021 年首次地外动力飞行）。',
+  },
+  jupiter: {
+    en: 'JUPITER', type: '气态巨行星',
+    tag: '质量是其余七大行星总和的 2.5 倍，大红斑已持续了近两个世纪。',
+    desc: '木星主要由氢和氦组成，没有固体表面，云顶之下是越来越厚的液态金属氢海洋。它不到 10 小时自转一圈，是太阳系自转最快的行星，极快的旋转把云层拉扯成红棕与乳白相间的条带。大红斑是一团比地球还大的反气旋风暴，宽约 1.3 万公里，风速超过 400 km/h，近一个世纪以来尺寸在缓慢缩小。',
+    chips: [['直径', '13.98 万公里'], ['公转', '11.86 年'], ['卫星', '95 颗以上']],
+    stats: [['直径', '约 13.98 万公里（11 个地球）'], ['质量', '1.90×10²⁷ kg（318 个地球）'], ['距日', '约 7.78 亿公里（5.20 AU）'], ['公转周期', '约 11.86 年'], ['自转周期', '约 9 时 56 分'], ['云顶温度', '约 −145 ℃'], ['卫星', '已知 95 颗以上'], ['大气', '氢气约 90% · 氦约 10%']],
+    highlights: ['木星表面的椭圆形红斑就是大红斑，它会随木星自转缓缓转过镜头。', '四颗伽利略卫星同框：黄色多火山的是木卫一，白色冰壳的是木卫二，偏灰褐的较大者是木卫三，最外侧暗色的是木卫四。', '木星的磁矩约为地球的 2 万倍，是太阳系行星中最强的磁场。'],
+    explore: '先驱者 10 号（1973 年首次飞掠）、旅行者 1/2 号（1979 年）、伽利略号（1995–2003 年环绕）、朱诺号（2016 年至今环绕）、ESA「JUICE」（2023 年发射）、NASA「欧罗巴快船」（2024 年发射，2030 年抵达）。',
+  },
+  saturn: {
+    en: 'SATURN', type: '气态巨行星',
+    tag: '最壮丽的环系由数万亿块冰粒组成，宽约 28 万公里，却薄得只有十几米。',
+    desc: '土星是密度最低的行星（约 0.69 g/cm³，比水还轻），主要由氢和氦构成。它的主环从内到外分为 C、B、A 环，中间隔着约 4,800 公里宽的卡西尼缝，A 环外缘附近还有恩克缝与更细的 F 环。环中的颗粒 99% 以上是水冰，尺寸从数厘米到数米不等，各自以不同速度绕土星公转。',
+    chips: [['直径', '11.65 万公里'], ['公转', '29.5 年'], ['卫星', '274 颗']],
+    stats: [['直径', '约 11.65 万公里（9.1 个地球）'], ['质量', '5.68×10²⁶ kg（95 个地球）'], ['距日', '约 14.3 亿公里（9.58 AU）'], ['公转周期', '约 29.5 年'], ['自转周期', '约 10 时 33 分'], ['云顶温度', '约 −178 ℃'], ['卫星', '已知 274 颗'], ['大气', '氢气约 96% · 氦约 3%']],
+    highlights: ['3D 光环还原创克缝、卡西尼缝、恩克缝与半透明的 C 环内区，并实时计算环在行星上的投影和行星在环上的影子。', '光环旁探出的小橙点是土卫六（泰坦）——唯一拥有浓密大气的卫星，地表有液态甲烷的湖海。', '卡西尼号数据表明土星环非常年轻，可能只有 1 至 4 亿年历史。'],
+    explore: '先驱者 11 号（1979 年首次飞掠）、旅行者 1/2 号（1980/81 年）、卡西尼-惠更斯号（2004–2017 年环绕，惠更斯探测器 2005 年登陆土卫六）、「蜻蜓号 Dragonfly」（计划 2028 年发射，2034 年抵达土卫六）。',
+  },
+  uranus: {
+    en: 'URANUS', type: '冰巨行星',
+    tag: '自转轴倾斜约 98°，几乎横躺着绕日滚动，连光环都是竖立的。',
+    desc: '天王星的大气以氢、氦和少量甲烷为主，甲烷吸收红光，使它呈现出平静的青蓝色。它最独特之处是自转轴倾斜约 98°，可能源自早期一次巨大撞击——于是它像滚球一样「侧躺」着公转，两极各有长达 42 年的极昼与极夜。它拥有 13 条细窄的暗环，在画面中因自转轴侧倾而呈竖向环绕。',
+    chips: [['直径', '5.08 万公里'], ['公转', '84 年'], ['卫星', '28 颗以上']],
+    stats: [['直径', '约 5.08 万公里（4 个地球）'], ['质量', '8.68×10²⁵ kg（14.5 个地球）'], ['距日', '约 28.7 亿公里（19.2 AU）'], ['公转周期', '约 84 年'], ['自转周期', '约 17 时 14 分（逆向）'], ['云顶温度', '约 −224 ℃（太阳系最冷）'], ['卫星', '已知 28 颗以上 · 13 条暗环'], ['大气', '氢气 83% · 氦 15% · 甲烷 2%']],
+    highlights: ['画面中的细环竖直环绕着青蓝色星球，这是 98° 转轴倾角的直接结果，也是它最容易被认出的标志。', '1781 年威廉·赫歇尔用望远镜发现了它，是第一颗借助望远镜发现的行星。', '它的云顶温度低至约 −224 ℃，是太阳系中测得最冷的大气。'],
+    explore: '旅行者 2 号（1986 年 1 月近距离飞掠，迄今唯一一次造访）、哈勃空间望远镜、韦布空间望远镜（JWST，2025 年起多次观测到极光与云层细节）。',
+  },
+  neptune: {
+    en: 'NEPTUNE', type: '冰巨行星',
+    tag: '距太阳最远的行星，风速可达 2,100 km/h，拥有太阳系最狂暴的大气。',
+    desc: '海王星是深蓝色的冰巨行星，颜色来自甲烷以及大气中尚未完全明确的成分。它的大气活动极为剧烈，旅行者 2 号曾观测到地球大小的「大黑斑」，高云带（甲烷冰晶组成的卷云）会在风暴上缘飘荡。它绕日一圈约需 165 年，自 1846 年被发现以来，直到 2011 年才完成第一圈公转。',
+    chips: [['直径', '4.95 万公里'], ['公转', '164.8 年'], ['卫星', '16 颗']],
+    stats: [['直径', '约 4.95 万公里（3.9 个地球）'], ['质量', '1.02×10²⁶ kg（17 个地球）'], ['距日', '约 44.9 亿公里（30.1 AU）'], ['公转周期', '约 164.8 年'], ['自转周期', '约 16 时 6 分'], ['云顶温度', '约 −214 ℃'], ['卫星', '已知 16 颗'], ['大气', '氢气 80% · 氦 19% · 甲烷 1.5%']],
+    highlights: ['深蓝色球体上明亮的条带与暗色风暴，是实时噪声模拟出的剧烈大气活动。', '它是人类先用数学推算、再用望远镜找到的第一颗行星：1846 年勒维耶与亚当斯预测位置，伽勒观测证实。', '最大的卫星海卫一（Triton）是一颗被俘获的柯伊伯带天体，沿逆行轨道运行，表面有氮气间歇泉。'],
+    explore: '旅行者 2 号（1989 年 8 月飞掠，迄今唯一一次近距离探测）、哈勃空间望远镜、韦布空间望远镜（2022 年起拍摄到清晰环系与高空云带）。',
+  },
+  pluto: {
+    en: 'PLUTO', type: '矮行星 · 柯伊伯带天体',
+    tag: '2006 年被重新归类为矮行星，新视野号揭开了它「爱心」冰原的秘密。',
+    desc: '冥王星位于柯伊伯带，轨道偏心率大且与黄道倾斜约 17°，与海王星保持 3:2 轨道共振，公转一圈约 248 年。它的直径约 2,377 公里，比月球还小，主要由岩石和冰组成，表面覆盖氮冰、甲烷冰与一氧化碳冰。2015 年新视野号飞掠时发现了亮色的「史普尼克高原」——一块心形的巨大氮冰平原，以及数千米高的水冰山脉。',
+    chips: [['直径', '2,377 公里'], ['公转', '248 年'], ['卫星', '5 颗']],
+    stats: [['直径', '约 2,377 公里'], ['质量', '0.0022 个地球（约为月球的 1/6）'], ['距日', '约 59.1 亿公里（39.5 AU，平均）'], ['公转周期', '约 248 年'], ['自转周期', '约 6 天 9 小时（逆向）'], ['表面温度', '约 −229 ℃'], ['卫星', '5 颗 · 最大为冥卫一卡戎'], ['大气', '极稀薄的氮、甲烷与一氧化碳（近日时升华）']],
+    highlights: ['飞近这颗灰紫色小球，可以看到亮色氮冰与深色岩石有机物的混合色调。', '冥王星与冥卫一卡戎互相潮汐锁定，像一对「双矮行星」绕共同质心旋转。', '2006 年国际天文学联合会将它划为「矮行星」，太阳系从此有了「八大行星」。'],
+    explore: '新视野号 New Horizons（2006 年发射，2015 年 7 月飞掠冥王星，2019 年飞掠柯伊伯带天体「阿罗科斯」）。',
+  },
+};
+
+/* ===== Solar Atlas 导入数据：人类航天档案（206 个对象）与天文学思想长廊（19 条） ===== */
+const MISSION_ROWS = [["sputnik-1","SPUTNIK 1","斯普特尼克一号","satellite","EARTH","earth","1957-10-04","DECAYED","苏联 OKB-1","低地球轨道 947 × 228 km","人类第一颗人造卫星","直径 58 厘米、重 83.6 公斤的铝球，带四根天线，发出 20.005 与 40.002 MHz 的哔声。","它把\"太空\"从物理概念变成了可到达的领域，直接触发了美苏太空竞赛。",[["mass","83.6 kg"],["power","银锌电池 / Silver-zinc"],["launchVehicle","Sputnik 8K71PS"],["orbitPeriod","96.2 min"]],[],[["1957-10-04","发射入轨，绕地球 1,440 圈"],["1957-10-26","电池耗尽，停止发送信号"],["1958-01-04","再入大气层烧毁"]],["historical"],"https://www.nasa.gov/history/sputnik/",3],["explorer-1","EXPLORER 1","探险者一号","satellite","EARTH","earth","1958-02-01","DECAYED","美国陆军弹道导弹局 / JPL","低地球轨道 2,550 × 358 km","发现范艾伦辐射带","重 13.97 公斤，携带盖革计数器，是美国第一颗成功入轨的卫星。","它带来人类第一项太空科学发现：地球被高能带电粒子带包裹。",[["mass","13.97 kg"],["launchVehicle","Juno I"],["orbitPeriod","114.8 min"]],[],[["1958-02-01","发射入轨"],["1958-05","盖革计数器确认辐射带"],["1970-03-31","再入大气层"]],["historical","science"],"https://science.nasa.gov/mission/explorer-1/",3],["vanguard-1","VANGUARD 1","先锋一号","satellite","EARTH","earth","1958-03-17","COMPLETED","美国海军研究实验室","中地球轨道 3,840 × 650 km","仍在轨道上的人类最古老造物","只有 1.47 公斤，靠太阳能电池工作，1964 年停止通信。","它的轨道足够高，预计还会继续绕地球飞行约 240 年，是人类留在太空中最久的物件。",[["mass","1.47 kg"],["power","太阳能 / Solar"],["launchVehicle","Vanguard"],["orbitPeriod","134.2 min"]],[],[["1958-03-17","发射入轨"],["1964-05","停止通信"],["现在","仍在轨道上运行"]],["historical"],"https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1958-002B",3],["telstar-1","TELSTAR 1","电星一号","satellite","EARTH","earth","1962-07-10","DECAYED","AT&T / 贝尔实验室 / NASA","低地球轨道 5,935 × 952 km","第一颗主动式中继通信卫星","它第一次把实时电视画面送过大西洋，也第一次实现跨洋电话中继。","今天所有跨国直播、卫星互联网的商业模式都从它开始。",[["mass","77 kg"],["power","太阳能 + 镍镉电池"],["orbitPeriod","157.8 min"]],[],[["1962-07-10","发射入轨"],["1962-07-11","首次跨大西洋电视中继"],["1963-02-21","再入大气层"]],["historical","comms"],"https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1962-029A",3],["tiros-1","TIROS 1","泰罗斯一号","satellite","EARTH","earth","1960-04-01","COMPLETED","NASA","低地球轨道 696 km","第一颗气象卫星","两台电视摄像机在 78 天里回传了 22,952 张云图。","天气预报从此从地面观测变成一项全球性业务。",[["mass","122.5 kg"],["launchVehicle","Thor-Able"],["orbitPeriod","99.2 min"]],[],[["1960-04-01","发射入轨"],["1960-06-18","相机故障停止工作"]],["historical","earth-observation"],"https://science.nasa.gov/mission/tiros/",3],["landsat-1","LANDSAT 1","陆地卫星一号","satellite","EARTH","earth","1972-07-23","COMPLETED","NASA / USGS","太阳同步轨道 917 km","第一颗地球资源观测卫星","原名 ERTS-1，用多光谱扫描仪系统记录地表。","它开启了一条持续 50 多年的地表记录，是气候研究最长寿的数据档案。",[["mass","900 kg"],["launchVehicle","Delta 900"],["orbitPeriod","103.3 min"]],[],[["1972-07-23","发射入轨"],["1978-01-06","停止工作"]],["earth-observation","science","historical"],"https://science.nasa.gov/mission/landsat/",3],["hubble","HUBBLE SPACE TELESCOPE","哈勃空间望远镜","telescope","EARTH","earth","1990-04-24","ACTIVE","NASA / ESA","低地球轨道 540 km","重写了现代天文学教科书","2.4 米主镜在大气层之上工作，从紫外到近红外连续观测。","它测定了哈勃常数、证实超大质量黑洞普遍存在，并拍出几乎每个光点都是一个星系的深场照片。",[["mass","11,110 kg"],["power","太阳能 2,800 W"],["velocity","27,300 km/h"],["dimensions","13.2 m × 4.2 m"],["launchVehicle","Space Shuttle Discovery"],["orbitPeriod","95.4 min"],["instruments","WFC3 · ACS · COS · STIS"]],[],[["1990-04-24","发射入轨"],["1993-12","首次在轨维修，校正主镜"],["1995-12","拍摄哈勃深场"],["2009-05","第五次维修任务"]],["science","astronomy"],"https://science.nasa.gov/mission/hubble/",3],["chandra","CHANDRA X-RAY OBSERVATORY","钱德拉 X 射线天文台","telescope","EARTH","earth","1999-07-23","ACTIVE","NASA / 史密松天体物理台","大椭圆轨道 139,000 × 16,000 km","人类最强的 X 射线之眼","椭圆轨道让它能连续观测同一 X 射线源长达 55 小时。","它找到了黑洞存在的直接观测证据，并绘制出超新星遗迹中的重元素分布。",[["mass","4,800 kg"],["dimensions","13.8 m × 19.5 m"],["launchVehicle","Space Shuttle Columbia"],["orbitPeriod","64.2 h"]],[],[["1999-07-23","发射入轨"],["2000-01","发现黑洞候选体的 X 射线证据"]],["science","astronomy"],"https://science.nasa.gov/mission/chandra/",3],["iss","INTERNATIONAL SPACE STATION","国际空间站","station","EARTH","earth","1998-11-20","ACTIVE","NASA / 俄罗斯航天集团 / ESA / JAXA / CSA","低地球轨道 420 km","人类在地球轨道上唯一的长期居所","由 40 多次发射组装而成，加压容积约 388 立方米，每 90 分钟绕地球一圈。","自 2000 年 11 月起持续有人驻留，是人类在太空中连续生活最久的地方。",[["mass","约 420,000 kg"],["power","太阳能 120 kW"],["velocity","27,600 km/h"],["dimensions","109 m × 73 m"],["orbitPeriod","92.7 min"],["instruments","3,000+ 项实验 / 3,000+ experiments"]],[],[["1998-11-20","首个舱段曙光号入轨"],["2000-11-02","第一批长期考察队进驻"],["2011-05","主桁架与实验舱组装完成"]],["crewed","science"],"https://www.nasa.gov/international-space-station/",3],["mir","MIR","和平号空间站","station","EARTH","earth","1986-02-20","DECAYED","苏联 / 俄罗斯","低地球轨道 350–400 km","第一座模块化长期空间站","在轨 15 年，接待 28 次长期考察队，创造了当时 437 天的单次驻留纪录。","它证明人类可以在太空长期生存，为国际空间站提供了全部经验。",[["mass","129,700 kg"],["dimensions","19 m × 31 m"],["orbitPeriod","92 min"]],[],[["1986-02-20","核心舱入轨"],["1995-03","创下 437 天驻留纪录"],["2001-03-23","受控再入南太平洋"]],["crewed","historical"],"https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1986-017A",3],["gps-iii","GPS BLOCK III","GPS 第三代导航卫星","constellation","EARTH","earth","1978-02-22","ACTIVE","美国太空军","中地球轨道 20,200 km","让地球上任何位置都能知道自己在哪里","31 颗在轨卫星组成星座，每颗携带铷与铯原子钟，时间误差以纳秒计。","它是现代文明最安静的基础设施：电网、金融、航运、手机全部依赖它授时。",[["mass","4,400 kg（Block III）"],["velocity","14,000 km/h"],["orbitPeriod","11 h 58 min"]],[],[["1978-02-22","首颗导航星入轨"],["1995-04","达到全面运行能力"],["2018-12","首颗 Block III 发射"]],["navigation"],"https://www.gps.gov/",3],["terra","TERRA","特拉卫星","satellite","EARTH","earth","1999-12-18","EXTENDED","NASA","太阳同步轨道 705 km","地球观测系统的旗舰","设计寿命 6 年，实际工作超过 25 年，五台仪器每天扫描整个地球表面。","它提供了气候研究中最长、最连续的全球地表数据序列之一。",[["mass","5,190 kg"],["launchVehicle","Atlas IIAS"],["orbitPeriod","98.8 min"],["instruments","MODIS · ASTER · CERES · MISR · MOPITT"]],[],[["1999-12-18","发射入轨"],["2006-01","超出设计寿命，继续工作"],["2023-01","运行 23 年后仍在回传数据"]],["earth-observation","science"],"https://science.nasa.gov/mission/terra/",3],["luna-2","LUNA 2","月球二号","probe","MOON","moon","1959-09-12","IMPACTED","苏联","撞击轨道","第一个到达另一个天体的造物","携带金属球与钠云，直接撞击月球雨海附近。","人类第一次把自己的东西放到了另一个天体上。",[["mass","390 kg"],["launchVehicle","Vostok-L"]],[],[["1959-09-12","发射"],["1959-09-13","撞击月面"]],["historical","planetary"],"https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1959-014A",3],["luna-9","LUNA 9","月球九号","lander","MOON","moon","1966-01-31","LANDED","苏联","着陆（风暴洋）","第一次月面软着陆","气动减震的球形舱体着陆后展开四片天线，回传三张全景照片。","它证明月面能承受着陆器重量，人类的月面工程从此开始。",[["mass","1,580 kg"],["launchVehicle","Molniya-M"]],[],[["1966-01-31","发射"],["1966-02-03","着陆风暴洋，回传全景照片"]],["historical","planetary"],"https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1966-006A",3],["apollo-11","APOLLO 11","阿波罗十一号","lander","MOON","moon","1969-07-16","LANDED","NASA","着陆（静海）","人类第一次踏上另一个天体","阿姆斯特朗与奥尔德林在静海停留 21 小时 36 分，带回 21.5 公斤月岩。","它是人类探索史上最重要的一次着陆，也是一次纯粹的国家意志与工程的胜利。",[["mass","15,103 kg（指令舱 + 登月舱）"],["launchVehicle","Saturn V"],["dimensions","登月舱 7.0 m"]],[],[["1969-07-16","土星五号发射"],["1969-07-20","鹰号着陆静海"],["1969-07-24","返回地球，溅落太平洋"]],["historical","crewed","planetary"],"https://science.nasa.gov/mission/apollo-11/",3],["lro","LUNAR RECONNAISSANCE ORBITER","月球勘测轨道飞行器","orbiter","MOON","moon","2009-06-18","ACTIVE","NASA / 戈达德航天中心","月球极轨 50 km","为重返月球绘制高精度地图","相机分辨率可达 0.5 米，拍到了阿波罗着陆点留下的车辙与旗帜阴影。","它在永久阴影区发现水冰，为后来的探月任务选定了着陆点。",[["mass","1,916 kg"],["power","太阳能"],["launchVehicle","Atlas V 401"],["instruments","LROC · LOLA · Diviner · LAMP"]],[],[["2009-06-18","发射"],["2009-09","拍摄阿波罗着陆点"],["2010-03","确认极区水冰"]],["science","planetary"],"https://science.nasa.gov/mission/lro/",3],["change-4","CHANG'E 4 + QUEQIAO","嫦娥四号 / 鹊桥","lander","MOON","moon","2018-12-07","ACTIVE","中国国家航天局","着陆（冯·卡门撞击坑）","人类第一次在月球背面着陆","先在地月 L2 点部署鹊桥中继星解决通信，随后着陆器与玉兔二号巡视器开始工作。","它打开了月球背面这个永远背对地球的区域，也是人类首次在月背进行巡视探测。",[["mass","约 1,200 kg"],["launchVehicle","Long March 3B"],["dimensions","巡视器 1.5 m"]],[],[["2018-05-21","鹊桥中继星进入 L2 点"],["2018-12-07","发射"],["2019-01-03","着陆月球背面"],["2019-01-03","玉兔二号开始巡视"]],["planetary","science"],"https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2018-092A",3],["change-5","CHANG'E 5","嫦娥五号","probe","MOON","moon","2020-11-23","COMPLETED","中国国家航天局","采样返回（吕姆克山）","44 年来第一次把月壤带回地球","在吕姆克山采集 1,731 克月壤与岩芯，通过月球轨道无人交会对接返回地球。","这批样品来自最年轻的月海玄武岩，让人类第一次给月球晚期火山活动定年。",[["mass","8,200 kg（发射时）"],["launchVehicle","Long March 5"]],[],[["2020-11-23","发射"],["2020-12-01","着陆吕姆克山"],["2020-12-16","1,731 克样品返回地球"]],["planetary","science"],"https://www.cnsa.gov.cn/english/",3],["chandrayaan-3","CHANDRAYAAN-3","月船三号","lander","MOON","moon","2023-07-14","LANDED","印度空间研究组织","着陆（南极附近）","人类第一次在月球南极附近着陆","维克拉姆着陆器与普拉吉安巡视器在 69.4°S 附近着陆，巡视器工作了约两周。","月球南极的永久阴影区可能存有水冰，是未来载人驻留的关键地点。",[["mass","3,900 kg（发射时）"],["launchVehicle","LVM3-M4"]],[],[["2023-07-14","发射"],["2023-08-23","南极附近着陆成功"],["2023-09-03","巡视器完成探测，进入休眠"]],["planetary","science"],"https://www.isro.gov.in/Chandrayaan3.html",3],["artemis-1","ARTEMIS I","阿尔忒弥斯一号","probe","MOON","moon","2022-11-16","COMPLETED","NASA","月球远逆行轨道","猎户座飞船第一次绕月飞行","无人的猎户座飞船飞行 25.5 天，最远距地球 432,210 公里，溅落前再入速度 39,400 km/h。","它是人类重返月球的第一步，验证了深空再入与生命保障系统。",[["mass","26,000 kg（发射时）"],["launchVehicle","Space Launch System Block 1"]],[],[["2022-11-16","SLS 首次发射"],["2022-11-21","飞掠月球，进入远逆行轨道"],["2022-12-11","溅落太平洋"]],["planetary","crewed"],"https://science.nasa.gov/mission/artemis-1/",3],["mars-odyssey","2001 MARS ODYSSEY","奥德赛号","orbiter","MARS","mars","2001-04-07","ACTIVE","NASA / JPL","火星轨道 400 km","在火星工作最久的航天器","它在火星轨道连续工作二十多年，是服役时间最长的火星探测器。","伽马射线谱仪发现表层下大量氢，指向地下冰层，也长期为地面探测器做数据中继。",[["mass","725 kg"],["launchVehicle","Delta II 7925"]],[],[["2001-04-07","发射"],["2002-03","发现极区地下冰层证据"]],["science","planetary"],"https://science.nasa.gov/mission/odyssey/",3],["mars-express","MARS EXPRESS","火星快车","orbiter","MARS","mars","2003-06-02","EXTENDED","ESA","火星轨道 250 × 10,100 km","欧洲第一个火星轨道器","原设计寿命一个火星年，实际工作超过二十年。","雷达探测到南极冰盖下的液态水迹象，并测绘了全火星矿物分布。",[["mass","1,223 kg"],["launchVehicle","Soyuz-FG / Fregat"],["instruments","MARSIS · HRSC · OMEGA"]],[],[["2003-06-02","发射"],["2003-12-25","进入火星轨道"],["2018-07","南极冰盖下发现液态水迹象"]],["science","planetary"],"https://www.esa.int/Science_Exploration/Space_Science/Mars_Express",3],["mro","MARS RECONNAISSANCE ORBITER","火星勘测轨道飞行器","orbiter","MARS","mars","2005-08-12","ACTIVE","NASA / JPL","火星轨道 250 × 316 km","分辨率最高的火星测绘者","HiRISE 相机分辨率达 0.3 米/像素，能拍到火星表面的车辙与陨石坑细节。","它既是地质调查的核心，也是地面探测器与地球之间的主要中继站。",[["mass","1,031 kg"],["launchVehicle","Atlas V 401"],["instruments","HiRISE · CTX · CRISM · SHARAD"]],[],[["2005-08-12","发射"],["2006-03-10","进入火星轨道"]],["science","planetary"],"https://science.nasa.gov/mission/mars-reconnaissance-orbiter/",3],["maven","MAVEN","火星大气与挥发物演化探测器","orbiter","MARS","mars","2013-11-18","ACTIVE","NASA / 戈达德航天中心","火星椭圆轨道 150 × 6,200 km","回答火星的水去了哪里","它测量火星大气的逃逸速率，追踪太阳风如何剥蚀这颗行星。","它解释了火星从湿润世界变成寒冷荒漠的原因：大气被太阳风带走了。",[["mass","2,454 kg"],["launchVehicle","Atlas V 401"]],[],[["2013-11-18","发射"],["2014-09-21","进入火星轨道"]],["science","planetary"],"https://science.nasa.gov/mission/maven/",3],["curiosity","MARS SCIENCE LABORATORY","好奇号","rover","MARS","mars","2011-11-26","ACTIVE","NASA / JPL","盖尔撞击坑表面","证明火星曾经宜居","用空中吊车在盖尔撞击坑着陆，核电池驱动，重 899 公斤。","它在黄刀湾钻取的岩芯证明那里曾是淡水湖，具备支持微生物的条件。",[["mass","899 kg"],["power","核电池 MMRTG 110 W"],["dimensions","3.0 m × 2.8 m"],["launchVehicle","Atlas V 541"]],[],[["2011-11-26","发射"],["2012-08-06","空中吊车着陆盖尔撞击坑"],["2013-03","确认古代淡水湖环境"]],["science","planetary"],"https://science.nasa.gov/mission/msl/",3],["perseverance","MARS 2020 PERSEVERANCE","毅力号 + 机智号","rover","MARS","mars","2020-07-30","ACTIVE","NASA / JPL","杰泽罗撞击坑表面","采集火星样本等待取回","在杰泽罗撞击坑的古三角洲钻取岩芯并封装，随行的机智号完成 72 次动力飞行。","这些样本如果被取回地球，将是人类第一次在实验室里研究另一个行星的岩层。",[["mass","1,025 kg"],["power","核电池 MMRTG 110 W"],["launchVehicle","Atlas V 541"]],[],[["2021-02-18","着陆杰泽罗撞击坑"],["2021-04-19","机智号完成首次外星动力飞行"],["2024-01","机智号任务结束，共飞行 72 次"]],["science","planetary"],"https://science.nasa.gov/mission/mars-2020-perseverance/",3],["tianwen-1","TIANWEN-1 / ZHURONG","天问一号 / 祝融号","orbiter","MARS","mars","2020-07-23","ACTIVE","中国国家航天局","火星轨道 + 乌托邦平原表面","一次任务完成绕、落、巡","同一任务里完成环绕、着陆与巡视，祝融号在乌托邦平原工作了 358 个火星日。","这是人类第一次在一次火星任务中同时完成三项主要目标。",[["mass","约 5,000 kg（含轨道器）"],["launchVehicle","Long March 5"],["dimensions","祝融号 1.85 m 高"]],[],[["2020-07-23","发射"],["2021-02-10","进入火星轨道"],["2021-05-15","祝融号着陆乌托邦平原"]],["science","planetary"],"https://www.cnsa.gov.cn/english/",3],["galileo","GALILEO","伽利略号","orbiter","OUTER","jupiter","1989-10-18","COMPLETED","NASA / JPL","木星轨道（已结束）","第一个环绕木星的探测器","释放的大气探测器以 47.4 km/s 冲入木星大气，传回唯一一份直接采样数据。","它发现了木卫二冰壳下的海洋，让一颗卫星成为寻找生命的首要目标。",[["mass","2,223 kg"],["launchVehicle","Space Shuttle Atlantis"],["power","RTG"]],[],[["1989-10-18","发射"],["1995-12-07","释放大气探测器"],["2003-09-21","受控撞入木星"]],["science","planetary"],"https://science.nasa.gov/mission/galileo/",3],["juno","JUNO","朱诺号","orbiter","OUTER","jupiter","2011-08-05","ACTIVE","NASA / JPL","木星极轨","看穿木星的云层，测量它的内部","在 5.2 AU 处依靠太阳能工作，是迄今飞得最远的太阳能航天器。","它测出木星大气重力场不对称，说明这颗行星内部并非均匀转动。",[["mass","3,625 kg"],["power","太阳能 490 W"],["launchVehicle","Atlas V 551"],["orbitPeriod","53.5 d"]],[],[["2011-08-05","发射"],["2016-07-04","进入木星轨道"]],["science","planetary"],"https://science.nasa.gov/mission/juno/",3],["cassini","CASSINI–HUYGENS","卡西尼号 / 惠更斯号","orbiter","OUTER","saturn","1997-10-15","COMPLETED","NASA / ESA / 意大利航天局","土星轨道（已结束）","在土星系统工作 13 年","环绕土星 294 圈，释放的惠更斯号在 2005 年着陆土卫六，是人类首次在另一颗行星的卫星上着陆。","它在土卫二发现了含水羽流，并在燃料耗尽前主动撞入土星，避免污染可能存在生命的卫星。",[["mass","5,712 kg"],["launchVehicle","Titan IVB-Centaur"],["dimensions","6.8 m 高"]],[],[["1997-10-15","发射"],["2004-07-01","进入土星轨道"],["2005-01-14","惠更斯号着陆土卫六"],["2017-09-15","壮丽终章，坠入土星"]],["science","planetary"],"https://science.nasa.gov/mission/cassini/",3],["juice","JUICE","木星冰月探测器","orbiter","OUTER","jupiter","2023-04-14","IN TRANSIT","ESA","前往木星途中","研究木星的三颗冰卫星","将用近十年时间飞抵木星，环绕木卫三——太阳系最大的卫星。","它第一次把\"冰卫星是否宜居\"当作核心科学目标，并计划成为第一颗环绕他行星卫星的探测器。",[["mass","6,070 kg"],["power","太阳能 850 W"],["launchVehicle","Ariane 5 ECA"]],[],[["2023-04-14","发射"],["2024-08","首次月球—地球引力借力"],["2031-07","计划进入木星轨道"]],["science","planetary"],"https://www.esa.int/Science_Exploration/Space_Science/Juice",3],["pioneer-10","PIONEER 10","先驱者十号","probe","DEEP_SPACE","deep","1972-03-02","COMPLETED","NASA / 艾姆斯研究中心","日心逃逸轨道","第一个穿过小行星带的探测器","在没人确定能否安全穿过小行星带的年代做到了，并成为第一个掠过木星的探测器。","它携带的镀金铝板刻着人类与地球的位置，是第一份交给宇宙的自我介绍。",[["mass","259 kg"],["power","RTG"],["launchVehicle","Atlas-Centaur"]],[],[["1972-03-02","发射"],["1973-12-03","首次近距离飞掠木星"],["2003-01-23","信号中断"]],["historical","science"],"https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1972-012A",3],["pioneer-11","PIONEER 11","先驱者十一号","probe","DEEP_SPACE","deep","1973-04-05","COMPLETED","NASA / 艾姆斯研究中心","日心逃逸轨道","第一个抵达土星的探测器","借木星引力转向土星，成为第一个穿越土星环平面的探测器。","它替旅行者号探明了土星环的危险程度，是外太阳系航线的侦察兵。",[["mass","259 kg"],["power","RTG"],["launchVehicle","Atlas-Centaur"]],[],[["1973-04-05","发射"],["1979-09-01","飞掠土星"],["1995-09-30","失去联系"]],["historical","science"],"https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1973-019A",3],["voyager-1","VOYAGER 1","旅行者一号","probe","DEEP_SPACE","deep","1977-09-05","ACTIVE","NASA / JPL","星际空间，日心逃逸","人类飞得最远的造物","掠过木星与土星，拍摄《暗淡蓝点》，2012 年成为第一个进入星际空间的人造物。","今天它与地球的往返通信需要约 45 小时，信号功率不到 20 瓦——人类工程到达的极限。",[["mass","825.5 kg"],["power","RTG（逐年衰减）"],["velocity","61,000 km/h"],["launchVehicle","Titan IIIE-Centaur"],["instruments","CRS · MAG · PPS · PLS"]],[],[["1977-09-05","发射"],["1979-03-05","飞掠木星"],["1980-11-12","飞掠土星"],["1990-02-14","拍摄《暗淡蓝点》"],["2012-08-25","进入星际空间"]],["science","historical"],"https://science.nasa.gov/mission/voyager/",3],["voyager-2","VOYAGER 2","旅行者二号","probe","DEEP_SPACE","deep","1977-08-20","ACTIVE","NASA / JPL","星际空间，日心逃逸","唯一造访过全部四颗巨行星的探测器","依次飞掠木星、土星、天王星、海王星，2018 年进入星际空间。","迄今为止只有它近距离看过天王星与海王星——我们对这两颗行星的全部认知都来自那一趟。",[["mass","825.5 kg"],["velocity","55,000 km/h"],["launchVehicle","Titan IIIE-Centaur"]],[],[["1977-08-20","发射"],["1986-01-24","飞掠天王星"],["1989-08-25","飞掠海王星"],["2018-11-05","进入星际空间"]],["science","historical"],"https://science.nasa.gov/mission/voyager/",3],["new-horizons","NEW HORIZONS","新视野号","probe","DEEP_SPACE","deep","2006-01-19","ACTIVE","NASA / 约翰霍普金斯大学应用物理实验室","柯伊伯带，日心轨道","第一次看清冥王星","以 16.26 km/s 离开地球，2015 年飞掠冥王星，2019 年飞掠 Arrokoth。","Arrokoth 是人类造物访问过的最遥远天体，它把\"到达\"这个概念又向外推了一倍。",[["mass","478 kg"],["power","RTG 190 W"],["velocity","50,000 km/h"],["launchVehicle","Atlas V 551"]],[],[["2006-01-19","发射，离开地球最快"],["2015-07-14","飞掠冥王星"],["2019-01-01","飞掠 Arrokoth"]],["science","planetary"],"https://science.nasa.gov/mission/new-horizons/",3],["giotto","GIOTTO","乔托号","probe","SMALL_BODY","belt","1985-07-02","COMPLETED","ESA","日心轨道（任务结束）","第一次近距离拍摄彗核","1986 年以 596 公里距离掠过哈雷彗星，被尘埃撞击后仍传回彗核照片。","人类第一次看清彗星核心是一块黑色的冰岩，而不是\"发光的雪球\"。",[["mass","960 kg"],["launchVehicle","Ariane 1"]],[],[["1985-07-02","发射"],["1986-03-14","距哈雷彗核 596 km"]],["science","historical"],"https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1985-056A",3],["rosetta","ROSETTA / PHILAE","罗塞塔号 / 菲莱着陆器","orbiter","SMALL_BODY","belt","2004-03-02","COMPLETED","ESA","环绕 67P 彗星","第一次环绕并着陆一颗彗星","十年飞行后于 2014 年成为第一颗环绕彗星的人造卫星，同年菲莱登陆彗核。","彗星保存着太阳系形成时的原始物质，罗塞塔第一次在彗核表面做了化学分析。",[["mass","2,900 kg（含菲莱 100 kg）"],["launchVehicle","Ariane 5 G+"]],[],[["2004-03-02","发射"],["2014-08-06","成为首个环绕彗星的探测器"],["2014-11-12","菲莱着陆彗核"],["2016-09-30","受控着陆，任务结束"]],["science","planetary"],"https://www.esa.int/Science_Exploration/Space_Science/Rosetta",3],["dawn","DAWN","黎明号","orbiter","SMALL_BODY","belt","2007-09-27","COMPLETED","NASA / JPL","环绕灶神星与谷神星（已结束）","第一个环绕两颗天体的探测器","依靠离子推进先后环绕灶神星与谷神星，成为唯一环绕过两颗不同天体的人造卫星。","它证实谷神星内部存在水冰与盐层，是把\"矮行星\"纳入行星科学的里程碑。",[["mass","1,240 kg"],["power","太阳能 + 离子推进"],["launchVehicle","Delta II 7925H"]],[],[["2007-09-27","发射"],["2011-07-16","开始环绕灶神星"],["2015-03-06","开始环绕谷神星"]],["science","planetary"],"https://science.nasa.gov/mission/dawn/",3],["hayabusa2","HAYABUSA2","隼鸟二号","probe","SMALL_BODY","belt","2014-12-03","ACTIVE","JAXA","与 1998 KY26 交会中","从小行星带回地下样本","在龙宫制造人工陨石坑并采集未被宇宙射线改造的地下物质，2020 年把样本舱送回地球。","地下物质保留了太阳系早期的原始状态，是研究行星形成最干净的样本之一。",[["mass","609 kg"],["power","太阳能 + 离子推进"],["launchVehicle","H-IIA 202"]],[],[["2014-12-03","发射"],["2019-04-05","制造人工陨石坑"],["2020-12-06","样本舱返回地球"]],["science","planetary"],"https://global.jaxa.jp/projects/sas/hayabusa2/",3],["osiris-rex","OSIRIS-REX","奥西里斯-雷克斯","probe","SMALL_BODY","belt","2016-09-08","ACTIVE","NASA / 亚利桑那大学","小行星阿波菲斯交会轨道","带回小行星贝努的原始物质","2020 年触碰贝努表面采集约 121.6 克样本，2023 年 9 月投回地球。","这是迄今带回地球最大一批小行星物质，可能含有生命前驱有机分子。",[["mass","2,110 kg"],["launchVehicle","Atlas V 411"]],[],[["2016-09-08","发射"],["2020-10-20","触碰贝努采样"],["2023-09-24","样本舱返回地球"]],["science","planetary"],"https://science.nasa.gov/mission/osiris-rex/",3],["psyche","PSYCHE","灵神星探测器","probe","SMALL_BODY","belt","2023-10-13","IN TRANSIT","NASA / JPL","前往 16 号灵神星","去探测一颗金属小行星","用霍尔推进器飞往一颗主要由铁镍构成的小行星，预计 2029 年抵达。","灵神星可能是早期行星被撞碎的金属核心，是人类唯一能直接看到行星核的机会。",[["mass","2,608 kg"],["power","太阳能 + 霍尔推进"],["launchVehicle","Falcon Heavy"]],[],[["2023-10-13","发射"],["2029-08","计划进入灵神星轨道"]],["science","planetary"],"https://science.nasa.gov/mission/psyche/",3],["lucy","LUCY","露西号","probe","SMALL_BODY","belt","2021-10-16","IN TRANSIT","NASA / 西南研究院","特洛伊小行星巡访轨道","巡访木星特洛伊小行星群","将依次飞掠八颗小行星，包括 2027 年首颗特洛伊天体。","特洛伊小行星是行星形成时留下的化石，露西是第一次系统探访它们。",[["mass","1,550 kg"],["power","太阳能"],["launchVehicle","Atlas V 401"]],[],[["2021-10-16","发射"],["2023-11-01","飞掠小行星 Dinkinesh"],["2027","计划抵达首颗特洛伊天体"]],["science","planetary"],"https://science.nasa.gov/mission/lucy/",3],["soho","SOHO","太阳与太阳风层探测器","telescope","SOLAR","sun","1995-12-02","ACTIVE","ESA / NASA","日地 L1 晕轨道","持续盯着太阳的哨兵","停在 L1 点连续观测太阳三十年，发现了超过 5,000 颗彗星。","空间天气预报依赖它：太阳风暴会瘫痪电网与卫星，它提供最早的预警。",[["mass","1,850 kg"],["launchVehicle","Atlas IIAS"],["instruments","LASCO · EIT · MDI"]],[],[["1995-12-02","发射"],["1996-05","开始常规观测"]],["science","astronomy"],"https://science.nasa.gov/mission/soho/",3],["parker","PARKER SOLAR PROBE","帕克太阳探测器","probe","SOLAR","sun","2018-08-12","ACTIVE","NASA / 约翰霍普金斯大学应用物理实验室","近日点约 610 万公里","飞入日冕，触碰太阳","带着 11.4 厘米厚的碳复合材料隔热盾，飞到距太阳表面 610 万公里处。","它达到 692,000 km/h，是人类造物最快速度，也是第一次真正进入日冕。",[["mass","685 kg"],["velocity","692,000 km/h"],["launchVehicle","Delta IV Heavy"]],[],[["2018-08-12","发射"],["2021-04-28","首次穿越日冕"],["2024-12-24","距日面 610 万公里，创速度纪录"]],["science","astronomy"],"https://science.nasa.gov/mission/parker-solar-probe/",3],["solar-orbiter","SOLAR ORBITER","太阳轨道器","orbiter","SOLAR","sun","2020-02-10","ACTIVE","ESA / NASA","大倾角日心轨道","第一次看清太阳的极区","借助金星引力逐步抬高轨道倾角，最终超过 30°。","太阳极区磁场决定了整个活动周期，而人类从未直接看过它。",[["mass","1,800 kg"],["launchVehicle","Atlas V 411"],["instruments","EUI · PHI · SPICE"]],[],[["2020-02-10","发射"],["2022-03-26","首次近距离近日点通过"]],["science","astronomy"],"https://www.esa.int/Science_Exploration/Space_Science/Solar_Orbiter",3],["jwst","JAMES WEBB SPACE TELESCOPE","詹姆斯·韦布空间望远镜","telescope","SOLAR","earth","2021-12-25","ACTIVE","NASA / ESA / CSA","日地 L2 晕轨道","看宇宙最早的光","6.5 米口径的 18 块镀金铍镜，配合网球场大小的五层遮阳膜，在 L2 点把仪器冷却到约 40 K。","它在红外波段看到了宇宙最早的一批星系，也开始分析系外行星的大气成分。",[["mass","6,161 kg"],["power","太阳能 2,000 W"],["dimensions","20.1 m × 14.2 m（遮阳膜）"],["launchVehicle","Ariane 5 ECA"],["orbitPeriod","约 6 个月"],["instruments","NIRCam · NIRSpec · MIRI · NIRISS"]],[],[["2021-12-25","发射"],["2022-01-24","抵达 L2 点，完成展开"],["2022-07-12","发布首批深空图像"]],["science","astronomy"],"https://science.nasa.gov/mission/webb/",3],["bepicolombo","BEPICOLOMBO","贝皮科伦坡","orbiter","SOLAR","mercury","2018-10-20","IN TRANSIT","ESA / JAXA","前往水星，多次引力借力","两艘探测器一起飞向水星","由 ESA 的水星行星轨道器与 JAXA 的水星磁层轨道器组成，2026 年进入水星轨道。","水星是最内侧、最难到达的行星；它将解释一颗没有大气的岩石行星如何与恒星共处。",[["mass","4,081 kg"],["power","太阳能"],["launchVehicle","Ariane 5 ECA"]],[],[["2018-10-20","发射"],["2024-09-05","第四次水星飞掠"],["2026-11","计划进入水星轨道"]],["science","planetary"],"https://www.esa.int/Science_Exploration/Space_Science/BepiColombo",3],["akatsuki","AKATSUKI","拂晓号","orbiter","SOLAR","venus","2010-05-20","ACTIVE","JAXA","金星椭圆轨道","追踪金星超旋转大气","首次入轨失败后，用 5 年时间绕太阳回到金星，2015 年以备份方案成功入轨。","金星大气每 4 天转一圈，比行星自转快 60 倍，是行星科学最顽固的谜题之一。",[["mass","517 kg"],["power","太阳能 1,200 W"],["launchVehicle","H-IIA 202"]],[],[["2010-05-20","发射"],["2010-12-07","首次入轨失败"],["2015-12-07","第二次尝试成功入轨"]],["science","planetary"],"https://global.jaxa.jp/projects/sas/akatsuki/",3],["sputnik-2","SPUTNIK 2","斯普特尼克二号","satellite","EARTH","earth","1957-11-03","DECAYED","苏联 OKB-1","低地球椭圆轨道 1,660 × 212 km","第一个带着生命上天的航天器","重 508 公斤的锥形舱，搭载莱卡犬，在轨 162 天后于 1958 年 4 月再入。","",[],[["mass","508 kg"],["vehicle","Sputnik 8K71PS"]],[],["historical"],"https://www.nasa.gov/history/sputnik/",3],["echo-1","ECHO 1","回声一号","satellite","EARTH","earth","1960-08-12","DECAYED","NASA","低地球轨道 1,524 × 1,684 km","第一个被动通信卫星：一只 30 米的镀铝气球","直径 30.5 米的聚酯薄膜气球，只是把信号反射回地面，却第一次证明跨洋通信可以靠太空完成。","",[],[["mass","180 kg"]],[],["comms","historical"],"https://www.nasa.gov/",3],["vostok-1","VOSTOK 1","东方一号","capsule","EARTH","earth","1961-04-12","COMPLETED","苏联 OKB-1","低地球轨道 327 × 181 km","人类第一次进入太空","尤里·加加林用 108 分钟绕地球一圈，全人类从此有了第二个视角。","",[],[["mass","4,725 kg"],["vehicle","Vostok-K"]],[],["crewed","historical"],"https://www.nasa.gov/history/",3],["friendship-7","FRIENDSHIP 7","友谊七号","capsule","EARTH","earth","1962-02-20","DECAYED","NASA","低地球轨道 265 × 160 km","美国第一次载人轨道飞行","约翰·格伦在轨三圈，任务中地面一度怀疑防热盾脱落，结果证明它完好无损。","",[],[["mass","1,360 kg"],["vehicle","Atlas LV-3B"]],[],["crewed","historical"],"https://www.nasa.gov/history/",3],["arial-1","ARIEL 1","羚羊一号","satellite","EARTH","earth","1962-04-26","DECAYED","英国 / NASA","低地球轨道 1,203 × 397 km","第一个国际合作的科学卫星","英国提供仪器、美国提供火箭，研究了电离层与太阳辐射的相互作用。","",[],[["mass","62 kg"]],[],["science","historical"],"https://www.gov.uk/government/organisations/uk-space-agency",3],["alouette-1","ALOUETTE 1","云雀一号","satellite","EARTH","earth","1962-09-29","DECAYED","加拿大 DRTE / NASA","低地球轨道 1,032 × 987 km","加拿大的第一颗卫星，也是第一个自建卫星的国家之一","用来探测电离层的顶部结构，工作十三年，是那个年代寿命最长的科学卫星之一。","",[],[["mass","145 kg"]],[],["science","historical"],"https://www.asc-csa.gc.ca/eng/default.asp",3],["syncom-3","SYNCOM 3","辛康三号","satellite","EARTH","earth","1964-08-19","COMPLETED","NASA","地球同步轨道","第一颗真正的地球静止轨道通信卫星","它停在太平洋上空一动不动，第一次把 1964 年东京奥运会的画面实时送到美国。","",[],[["mass","39 kg"]],[],["comms","historical"],"https://www.nasa.gov/history/",3],["san-marco-1","SAN MARCO 1","圣马可一号","satellite","EARTH","earth","1964-12-15","COMPLETED","意大利 ASI / NASA","低地球轨道 866 × 200 km","意大利的第一颗卫星，也是第一个从海上平台发射的卫星","从肯尼亚外海的圣马可平台升空，测量高层大气密度。","",[],[["mass","115 kg"]],[],["science","historical"],"https://www.asi.it/",3],["intelsat-1","INTELSAT I","国际通信卫星一号","satellite","EARTH","earth","1965-04-06","COMPLETED","COMSAT / Intelsat","地球同步轨道","第一颗商业通信卫星，绰号\"晨鸟\"","它每天只服务 240 条电话线路或一个电视频道，却把卫星通信变成了一门生意。","",[],[["mass","68 kg"]],[],["comms","historical"],"https://www.intelsat.com/",3],["molniya-1","MOLNIYA 1-1","闪电一号","satellite","EARTH","earth","1965-04-23","DECAYED","苏联 OKB-1","大椭圆轨道，远地点 40,000 km","第一颗\"闪电轨道\"通信卫星：为高纬度地区造的特殊轨道","大倾角大偏心率轨道让卫星在北半球上空停留很久，解决了苏联北部通信的盲区。","",[],[],[],["comms","historical"],"https://www.roscosmos.ru/",3],["voskhod-2","VOSKHOD 2","上升二号","capsule","EARTH","earth","1965-03-18","DECAYED","苏联 OKB-1","低地球轨道 475 × 167 km","人类第一次太空行走","列昂诺夫在舱外活动 12 分钟，返回时因为宇航服膨胀只能给气闸舱放气才钻了回来。","",[],[["mass","5,682 kg"],["vehicle","Voskhod 11A57"]],[],["crewed","historical"],"https://www.nasa.gov/history/",3],["ohsumi","OHSUMI","大隅号","satellite","EARTH","earth","1970-02-11","DECAYED","日本东京大学","低地球椭圆轨道 5,140 × 350 km","日本的第一颗卫星","入轨后电力系统迅速失效，只在轨工作了几个小时，但日本因此成为第四个自建卫星的国家。","",[],[["mass","24 kg"]],[],["science","historical"],"https://global.jaxa.jp/",3],["dongfanghong-1","DONGFANGHONG 1","东方红一号","satellite","EARTH","earth","1970-04-24","COMPLETED","中国航天","低地球轨道 2,046 × 441 km","中国的第一颗卫星","72 面体的金属外壳，在轨播送《东方红》乐曲，至今仍在轨道上运行。","",[],[["mass","173 kg"],["vehicle","长征一号"]],[],["historical"],"https://www.cnsa.gov.cn/",3],["prospero","PROSPERO","普洛斯彼罗号","satellite","EARTH","earth","1971-10-28","COMPLETED","英国 RAE","低地球轨道 1,403 × 531 km","英国唯一一颗在自国火箭上发射的卫星","用黑箭号火箭从南澳发射，测试太阳电池与热控系统，1996 年一度重新取得联系。","",[],[["mass","66 kg"],["vehicle","Black Arrow"]],[],["science","historical"],"https://www.gov.uk/government/organisations/uk-space-agency",3],["skylab","SKYLAB","天空实验室","station","EARTH","earth","1973-05-14","DECAYED","NASA","低地球轨道 442 × 434 km","美国的第一个空间站","用土星五号的空壳改装，接待三批乘员，做了 2,000 小时的太阳观测，1979 年坠入澳大利亚。","",[],[["mass","77,111 kg"],["vehicle","Saturn V"]],[],["crewed","science","historical"],"https://www.nasa.gov/history/",3],["salyut-1","SALYUT 1","礼炮一号","station","EARTH","earth","1971-04-19","DECAYED","苏联 OKB-1","低地球轨道 222 × 200 km","人类第一个空间站","在轨 175 天，联盟十一号乘员工作了 23 天，返回时因舱内失压三名宇航员牺牲。","",[],[["mass","18,425 kg"],["vehicle","Proton-K"]],[],["crewed","historical"],"https://www.roscosmos.ru/",3],["iue","IUE","国际紫外探险者","telescope","EARTH","earth","1978-01-26","COMPLETED","NASA / ESA / 英国","地球同步轨道","第一台进入轨道的紫外望远镜","工作 18 年，观测了 10 万多个目标，欧盟与 NASA 的第一次联合任务。","",[],[["mass","672 kg"]],[],["astronomy","science"],"https://www.esa.int/",3],["iras","IRAS","红外天文卫星","telescope","EARTH","earth","1983-01-25","COMPLETED","NASA / 英国 / 荷兰","太阳同步轨道","第一台红外巡天望远镜","十个月里巡视 96% 的天空，发现了 35 万条红外源记录，还第一次看到星际尘埃盘。","",[],[["mass","1,083 kg"]],[],["astronomy","science"],"https://science.nasa.gov/mission/iras/",3],["cobe","COBE","宇宙背景探测器","telescope","EARTH","earth","1989-11-18","COMPLETED","NASA","极地低地球轨道 900 km","测出宇宙微波背景的完美黑体谱","把大爆炸留下的余晖画出温度指纹，2006 年因此获得诺贝尔物理学奖。","",[],[["mass","2,270 kg"]],[],["astronomy","science"],"https://science.nasa.gov/mission/cobe/",3],["compton-gro","COMPTON GRO","康普顿伽马射线天文台","telescope","EARTH","earth","1991-04-05","COMPLETED","NASA","低地球轨道 450 km","四大天文台里负责伽马射线的那一台","九年里记录了 400 多个伽马射线暴，2000 年被主动引导再入，避免长期留在轨道上。","",[],[["mass","15,620 kg"]],[],["astronomy","science"],"https://science.nasa.gov/mission/compton/",3],["ers-1","ERS-1","欧洲遥感卫星一号","satellite","EARTH","earth","1991-07-17","COMPLETED","ESA","太阳同步轨道 785 km","欧洲第一颗对地观测卫星","合成孔径雷达加雷达高度计，让欧洲第一次自己掌握海洋、冰盖与海面的连续数据。","",[],[["mass","2,384 kg"]],[],["earth-observation","science"],"https://www.esa.int/",3],["topex-poseidon","TOPEX/POSEIDON","托佩克斯／波塞冬","satellite","EARTH","earth","1992-08-10","COMPLETED","NASA / CNES","低地球轨道 1,336 km","第一次把全球海平面高度量到厘米级","十三年的连续测高数据，第一次让\"海平面在上升\"成为一条可读的曲线。","",[],[["mass","2,402 kg"],["vehicle","Ariane 42P"]],[],["earth-observation","science"],"https://science.nasa.gov/mission/topex-poseidon/",3],["aqua","AQUA","水号","satellite","EARTH","earth","2002-05-04","EXTENDED","NASA","太阳同步轨道 705 km","把地球的水循环整体测一遍","六台仪器同时观测云、降水、水汽、土壤湿度与海温，是地球系统科学的主力平台。","",[],[["mass","2,934 kg"]],[],["earth-observation","science"],"https://science.nasa.gov/mission/aqua/",2],["aura","AURA","大气层号","satellite","EARTH","earth","2004-07-15","EXTENDED","NASA","太阳同步轨道 705 km","测量大气成分与臭氧层的恢复","臭氧、气溶胶与痕量气体的长期记录，是判断《蒙特利尔议定书》是否真的有效的主要证据。","",[],[["mass","2,967 kg"]],[],["earth-observation","science"],"https://science.nasa.gov/mission/aura/",2],["swift","SWIFT","雨燕号","telescope","EARTH","earth","2004-11-20","ACTIVE","NASA","低地球轨道 600 km","一发现伽马射线暴就立刻转身去看","能在几十秒内自动转向新出现的伽马暴，把 X 射线与光学余辉也一起记录下来。","",[],[["mass","1,470 kg"]],[],["astronomy","science"],"https://science.nasa.gov/mission/swift/",2],["fermi","FERMI","费米伽马射线空间望远镜","telescope","EARTH","earth","2008-06-11","ACTIVE","NASA / 美国能源部","低地球轨道 550 km","给整片天空做伽马射线地图","大面积望远镜每三个小时扫过全天一次，累积出高能的宇宙图像。","",[],[["mass","4,303 kg"]],[],["astronomy","science"],"https://science.nasa.gov/mission/fermi/",2],["xmm-newton","XMM-NEWTON","XMM-牛顿","telescope","EARTH","earth","1999-12-10","ACTIVE","ESA","大椭圆轨道，远地点 114,000 km","ESA 的旗舰 X 射线天文台","三组掠射镜同时收集 X 射线，观测黑洞吸积、星系团与恒星形成。","",[],[["mass","3,921 kg"]],[],["astronomy","science"],"https://www.esa.int/",2],["kepler","KEPLER","开普勒望远镜","telescope","EARTH","earth","2009-03-07","COMPLETED","NASA","日心轨道，跟随地球","用凌星法数出银河系里有多少行星","盯着同一片天区四年，发现 2,600 多颗系外行星，证明行星在银河系里是普遍的。","",[],[["mass","1,039 kg"],["vehicle","Delta II 7925"]],[],["astronomy","science"],"https://science.nasa.gov/mission/kepler/",1],["neowise","NEOWISE","近地天体广域红外巡天","telescope","EARTH","earth","2009-12-14","COMPLETED","NASA","太阳同步轨道 525 km","在红外里寻找近地小行星","原本是 WISE 望远镜，2013 年重启后专心找近地天体，共记录 3,000 多个。","",[],[["mass","661 kg"]],[],["astronomy","science"],"https://science.nasa.gov/mission/neowise/",2],["spitzer","SPITZER","斯皮策望远镜","telescope","EARTH","earth","2003-08-25","COMPLETED","NASA","日心轨道，跟随地球","红外波段里看恒星与行星的诞生","十六年里给出了系外行星大气的第一批光谱，也拍到了银河系中心的尘埃结构。","",[],[["mass","950 kg"]],[],["astronomy","science"],"https://science.nasa.gov/mission/spitzer/",2],["gaia","GAIA","盖亚","telescope","EARTH","earth","2013-12-19","COMPLETED","ESA","L2 晕轨道","把银河系里十亿颗恒星的位置量出来","两次数据发布给出了 18 亿颗恒星的位置、距离与运动，把银河系变成了可以测量的结构。","",[],[["mass","2,029 kg"]],[],["astronomy","science"],"https://www.esa.int/Science_Exploration/Space_Science/Gaia",1],["cheops","CHEOPS","系外行星特征卫星","telescope","EARTH","earth","2019-12-18","ACTIVE","ESA / 瑞士","太阳同步轨道 700 km","测量已知系外行星的大小与密度","专挑已经确认的行星，用极高的测光精度把它们的半径量准。","",[],[["mass","273 kg"]],[],["astronomy","science"],"https://www.esa.int/",3],["tess","TESS","凌星系外行星巡天卫星","telescope","EARTH","earth","2018-04-18","ACTIVE","NASA / MIT","月球共振大椭圆轨道","扫描整片天空，找出离我们最近的系外行星","分区块扫过全天，专门挑亮的近邻恒星，为地面望远镜提供可以跟进的目标。","",[],[["mass","362 kg"]],[],["astronomy","science"],"https://science.nasa.gov/mission/tess/",2],["goes-16","GOES-16","GOES-16 气象卫星","satellite","EARTH","earth","2016-11-19","ACTIVE","NOAA / NASA","地球静止轨道 35,786 km","每 30 秒拍一次北美上空的雷暴","地球静止轨道上的气象主力，能连续追踪对流云团与飓风的快速变化。","",[],[["mass","5,192 kg"]],[],["earth-observation","science"],"https://www.nesdis.noaa.gov/our-satellites/currently-flying/geostationary-satellites",2],["himawari-9","HIMAWARI-9","向日葵九号","satellite","EARTH","earth","2016-11-02","ACTIVE","日本气象厅 JMA","地球静止轨道，东经 140°","西太平洋的连续气象观测","日本与周边地区的主要气象卫星，每 10 分钟给出一次全盘彩色影像。","",[],[["mass","3,500 kg"]],[],["earth-observation"],"https://www.jma.go.jp/",3],["suomi-npp","SUOMI NPP","苏米 NPP","satellite","EARTH","earth","2011-10-28","ACTIVE","NASA / NOAA","太阳同步轨道 824 km","下一代极轨气象卫星的第一颗","在极轨上每天两次扫过全球，为数值天气预报提供温度与湿度的垂直剖面。","",[],[["mass","2,128 kg"]],[],["earth-observation"],"https://www.nesdis.noaa.gov/",3],["landsat-8","LANDSAT 8","陆地卫星八号","satellite","EARTH","earth","2013-02-11","ACTIVE","NASA / USGS","太阳同步轨道 705 km","把半个世纪的地表影像续下去","接续 1972 年开始的系列，用 30 米分辨率记录森林、冰川与城市的边界变化。","",[],[["mass","2,623 kg"]],[],["earth-observation","science"],"https://landsat.gsfc.nasa.gov/satellites/landsat-8/",2],["oco-2","OCO-2","轨道碳观测二号","satellite","EARTH","earth","2014-07-02","ACTIVE","NASA","太阳同步轨道 705 km","从太空量出二氧化碳的分布","用高精度光谱仪测大气二氧化碳柱浓度，分辨出城市、森林与海洋的碳交换差异。","",[],[["mass","454 kg"]],[],["earth-observation","science"],"https://science.nasa.gov/mission/oco-2/",3],["sentinel-1a","SENTINEL-1A","哨兵一号 A","satellite","EARTH","earth","2014-04-03","ACTIVE","ESA","太阳同步轨道 693 km","不受云层影响的雷达影像","C 波段合成孔径雷达昼夜工作，用于洪水、地震形变与海冰监测。","",[],[["mass","2,300 kg"]],[],["earth-observation","science"],"https://www.esa.int/",2],["sentinel-2a","SENTINEL-2A","哨兵二号 A","satellite","EARTH","earth","2015-06-23","ACTIVE","ESA","太阳同步轨道 786 km","哥白尼计划的高分辨率彩色之眼","十三波段的多光谱影像，免费开放，成为农业与土地利用监测的公共基础数据。","",[],[["mass","1,140 kg"]],[],["earth-observation","science"],"https://www.esa.int/",2],["jason-3","JASON-3","杰森三号","satellite","EARTH","earth","2016-01-17","ACTIVE","NOAA / NASA / EUMETSAT / CNES","低地球轨道 1,336 km","海平面测高的第三代","延续 TOPEX/POSEIDON 与 Jason 系列，让全球平均海平面的记录一天不断。","",[],[["mass","553 kg"]],[],["earth-observation","science"],"https://www.eumetsat.int/",3],["icesat-2","ICESAT-2","冰卫二号","satellite","EARTH","earth","2018-09-15","ACTIVE","NASA","太阳同步轨道 496 km","用激光每秒量一万次冰面高度","单光子激光测高把冰盖厚度变化的精度拉到厘米级，是判断极地融化的关键数据。","",[],[["mass","1,514 kg"]],[],["earth-observation","science"],"https://science.nasa.gov/mission/icesat-2/",3],["grace-fo","GRACE-FO","重力恢复与气候实验后续","satellite","EARTH","earth","2018-05-22","ACTIVE","NASA / GFZ","极地低地球轨道 490 km","用两颗卫星之间的距离变化称量地球的水","两颗卫星相隔 220 公里互相测距，地下水、冰川与海水的月度迁移因此可见。","",[],[["mass","600 kg"]],[],["earth-observation","science"],"https://science.nasa.gov/mission/grace-fo/",3],["swot","SWOT","地表水与海洋地形卫星","satellite","EARTH","earth","2022-12-16","ACTIVE","NASA / CNES","低地球轨道 890 km","第一次从太空测量河流与湖泊的水位","宽幅雷达干涉测量把陆地上的河流、水库与湿地水位画成全球地图。","",[],[["mass","2,000 kg"]],[],["earth-observation","science"],"https://science.nasa.gov/mission/swot/",2],["galileo-nav","GALILEO","伽利略导航系统","constellation","EARTH","earth","2011-10-21","ACTIVE","ESA / 欧盟","中地球轨道 23,222 km","欧洲自己的全球导航星座","30 颗卫星分布在三个轨道面，提供米级定位，并承载搜救与高精度服务。","",[],[],[],["navigation","science"],"https://www.esa.int/",2],["beidou-3","BEIDOU-3","北斗三号","constellation","EARTH","earth","2015-03-30","ACTIVE","中国卫星导航系统管理办公室","中地球轨道 / 倾斜同步 / 静止轨道","覆盖全球的北斗导航星座","混合星座设计让亚太地区可用卫星更多，并具备短报文通信能力。","",[],[],[],["navigation","science"],"https://www.cnsa.gov.cn/",2],["glonass-k","GLONASS-K","格洛纳斯-K","constellation","EARTH","earth","2011-02-26","ACTIVE","俄罗斯航天集团","中地球轨道 19,130 km","俄罗斯的导航星座新代次","寿命延长到十年以上，并在 L 波段增设码分多址信号，与其它系统互操作。","",[],[],[],["navigation"],"https://www.roscosmos.ru/",3],["iridium-next","IRIDIUM NEXT","铱星下一代","constellation","EARTH","earth","2017-01-14","ACTIVE","Iridium","极地低地球轨道 780 km","66 颗卫星组成的全球语音网络","六个轨道面每面 11 颗，卫星之间直接用 Ka 波段互联，不依赖地面中继。","",[],[],[],["comms"],"https://www.iridium.com/",3],["starlink","STARLINK","星链","constellation","EARTH","earth","2019-05-24","ACTIVE","SpaceX","低地球轨道 340–570 km","把低轨通信推到前所未有的规模","数千颗小卫星组成的宽带网络，也把轨道拥挤与天文观测干扰变成了公开议题。","",[],[],[],["comms","science"],"https://www.spacex.com/",2],["luna-1","LUNA 1","月球一号","probe","MOON","moon","1959-01-02","COMPLETED","苏联 OKB-1","日心轨道（飞掠失败）","第一个离开地球引力范围的探测器","本意是撞月，制导偏差让它从 6,000 公里外掠过，却因此成为第一个人造行星。","",[],[["mass","361 kg"]],[],["historical","planetary"],"https://www.roscosmos.ru/",3],["ranger-7","RANGER 7","徘徊者七号","probe","MOON","moon","1964-07-28","IMPACTED","NASA","月球撞击轨道","在撞毁前的 17 分钟里传回 4,308 张照片","人类第一次看清月面的细节，也是第一次证明电视摄像机能在撞击前坚持工作。","",[],[["mass","366 kg"]],[],["historical","planetary"],"https://science.nasa.gov/mission/ranger-7/",3],["surveyor-1","SURVEYOR 1","勘测者一号","lander","MOON","moon","1967-06-02","COMPLETED","NASA","月球表面","美国第一次软着陆月球","传回 11,000 张照片并测出月壤的承载能力，证明阿波罗可以安全降落。","",[],[["mass","995 kg"]],[],["historical","planetary"],"https://science.nasa.gov/mission/surveyor-1/",3],["luna-16","LUNA 16","月球十六号","probe","MOON","moon","1970-09-12","COMPLETED","苏联 OKB-1","月球采样返回轨道","第一次由机器人把月球样本带回地球","挖取 101 克月壤并自动送回苏联，全程没有宇航员参与。","",[],[["mass","5,600 kg"]],[],["historical","planetary"],"https://www.roscosmos.ru/",3],["change-1","CHANG’E 1","嫦娥一号","orbiter","MOON","moon","2007-10-24","IMPACTED","中国国家航天局","环月轨道 200 km","中国的第一次月球任务","绘制了全月影像图并测量月壤厚度，2009 年按计划撞击月面结束任务。","",[],[["mass","2,350 kg"]],[],["planetary","science"],"https://www.cnsa.gov.cn/",2],["chandrayaan-1","CHANDRAYAAN-1","月船一号","orbiter","MOON","moon","2008-10-22","COMPLETED","印度空间研究组织","环月轨道 100 km","在月面发现了水分子","搭载的月球矿物测绘仪在阳光照射区探测到水和羟基，改写了月球的教科书。","",[],[["mass","1,380 kg"]],[],["planetary","science"],"https://www.isro.gov.in/",2],["grail","GRAIL","圣杯号","orbiter","MOON","moon","2011-09-10","IMPACTED","NASA","环月轨道 55 km","用两颗卫星互相测距，画出月球重力场","两颗卫星前后相随，距离变化精确到微米，给出的重力图揭示了月球被撞碎过的内部结构。","",[],[["mass","202 kg"]],[],["planetary","science"],"https://science.nasa.gov/mission/grail/",3],["capstone","CAPSTONE","顶石号","satellite","MOON","moon","2022-06-28","ACTIVE","NASA / Advanced Space","近直线晕轨道 NRHO","为月球空间站试飞那条特殊轨道","一颗 25 公斤的立方星，验证 NRHO 轨道的稳定性与自主导航，为\"门户\"空间站铺路。","",[],[["mass","25 kg"]],[],["planetary","science"],"https://science.nasa.gov/mission/capstone/",2],["mars-3","MARS 3","火星三号","lander","MARS","mars","1971-05-28","LOST","苏联 OKB-1","火星表面","第一个在火星软着陆的探测器","着陆后 14.5 秒就失去联系，只传回一张几乎全灰的图，但降落本身是真实发生的。","",[],[["mass","4,650 kg"]],[],["historical","planetary"],"https://www.roscosmos.ru/",3],["viking-1","VIKING 1","海盗一号","lander","MARS","mars","1975-08-20","COMPLETED","NASA","火星表面","在火星工作六年的着陆器，做了第一次生命探测实验","1976 年着陆（“海盗一号”轨道器与着陆器），发回火星表面的第一张照片，运行到 1982 年。","",[],[["mass","3,527 kg"],["vehicle","Titan IIIE / Centaur"]],[],["planetary","science","historical"],"https://science.nasa.gov/mission/viking/",2],["mars-global-surveyor","MARS GLOBAL SURVEYOR","火星全球勘测者","orbiter","MARS","mars","1996-11-07","COMPLETED","NASA","火星轨道 378 km","连续十年绘制火星地形与磁场","激光高度计画出了火星的三维地形，还在南极附近发现了疑似古湖盆的地形证据。","",[],[["mass","1,030 kg"]],[],["planetary","science"],"https://science.nasa.gov/mission/mars-global-surveyor/",2],["mars-pathfinder","MARS PATHFINDER","火星探路者","rover","MARS","mars","1996-12-04","COMPLETED","NASA","火星表面","第一台在火星上跑起来的巡视器","用气囊弹跳着陆，放出 10.6 公斤的索杰纳号，以 1998 年 1 月失联结束。","",[],[["mass","890 kg"]],[],["planetary","science"],"https://science.nasa.gov/mission/mars-pathfinder/",2],["spirit","SPIRIT","勇气号","rover","MARS","mars","2003-06-10","COMPLETED","NASA","火星表面","原本设计工作 90 个火星日，实际跑了六年","找到岩层被水改造过的矿物证据，2010 年陷入软土后转为固定观测站。","",[],[["mass","185 kg"]],[],["planetary","science"],"https://science.nasa.gov/mission/mer-spirit/",2],["opportunity","OPPORTUNITY","机遇号","rover","MARS","mars","2003-07-07","LOST","NASA","火星表面","跑了 45 公里的火星马拉松","设计寿命 90 天，实际工作了 14 年 2 个月，行驶 45.16 公里，2018 年被沙尘暴切断联系。","",[],[["mass","185 kg"]],[],["planetary","science"],"https://science.nasa.gov/mission/mer-opportunity/",1],["insight","INSIGHT","洞察号","lander","MARS","mars","2018-05-05","COMPLETED","NASA / 德国 DLR / 英国 UKSA","火星表面","第一台专门听火星地震的着陆器","四年里记录到 1,300 多次火星震，测出了火星地壳、地幔与地核的分层。","",[],[["mass","358 kg"]],[],["planetary","science"],"https://science.nasa.gov/mission/insight/",1],["mangalyaan","MANGALYAAN","曼加里安号","orbiter","MARS","mars","2013-11-05","COMPLETED","印度空间研究组织","火星大椭圆轨道 421 × 76,993 km","一次入轨成功，成本低于一部好莱坞电影","印度第一次尝试就成功进入火星轨道，工作了八年，远超设计的六个月。","",[],[["mass","1,337 kg"]],[],["planetary","science"],"https://www.isro.gov.in/",3],["hope","HOPE","希望号","orbiter","MARS","mars","2020-07-19","ACTIVE","阿联酋航天局","火星轨道 20,000 × 43,000 km","第一颗给出火星全天候气象图的探测器","用大椭圆轨道每天在同一时刻扫过火星，把低层大气的日变化连成完整的一天。","",[],[["mass","1,350 kg"]],[],["planetary","science"],"https://www.mbrsc.ae/",2],["exomars-tgo","EXOMARS TGO","火星微量气体轨道器","orbiter","MARS","mars","2016-03-14","ACTIVE","ESA / 俄罗斯航天集团","火星轨道 400 km","追查火星大气里的甲烷","高精度测量甲烷等微量气体，同时为中继通讯提供关键通道。","",[],[["mass","3,732 kg"]],[],["planetary","science"],"https://www.esa.int/",2],["mariner-10","MARINER 10","水手十号","probe","SOLAR","mercury","1973-11-03","COMPLETED","NASA","日心轨道，三次飞掠水星","第一次到达水星，也是第一次使用引力助推","用金星引力调整轨道，三次掠过水星，拍下了这颗行星一半的表面。","",[],[["mass","474 kg"]],[],["historical","planetary"],"https://science.nasa.gov/mission/mariner-10/",3],["magellan","MAGELLAN","麦哲伦号","orbiter","SOLAR","venus","1989-05-04","COMPLETED","NASA","金星轨道 295 km","用雷达撕开金星云层","四年里测绘了 98% 的金星表面，精度高到能分辨 120 米的地形。","",[],[["mass","3,445 kg"]],[],["planetary","science"],"https://science.nasa.gov/mission/magellan/",2],["venus-express","VENUS EXPRESS","金星快车","orbiter","SOLAR","venus","2005-11-09","COMPLETED","ESA","金星极轨道 250 × 66,000 km","追踪金星大气的逃逸","八年多的观测确认了大气正在被太阳风剥离，并给出了金星自转的最新测量。","",[],[["mass","1,270 kg"]],[],["planetary","science"],"https://www.esa.int/",2],["huygens","HUYGENS","惠更斯号","lander","OUTER","saturn","1997-10-15","LANDED","ESA / NASA / ASI","土卫六表面","在外太阳系的天体上第一次软着陆","2005 年 1 月 14 日穿过土卫六大气下降 2 小时 27 分，拍下了带河道的地表照片。","",[],[["mass","318 kg"]],[],["planetary","science"],"https://science.nasa.gov/mission/cassini/",1],["near-shoemaker","NEAR SHOEMAKER","近地小行星交会","orbiter","SMALL_BODY","belt","1996-02-17","IMPACTED","NASA","日心轨道，爱神星轨道","第一次环绕并降落在一颗小行星上","绕爱神星工作一年，最后在 2001 年软着陆到表面，还继续发回了信号。","",[],[["mass","805 kg"]],[],["science","planetary"],"https://science.nasa.gov/mission/near-shoemaker/",2],["stardust","STARDUST","星尘号","probe","SMALL_BODY","belt","1999-02-07","COMPLETED","NASA","日心轨道，彗星拦截","把彗星的尘埃装进气凝胶带回地球","穿过怀尔德 2 号彗星的彗发，用气凝胶捕集器收下尘埃，2006 年返回舱降落在犹他州。","",[],[["mass","385 kg"]],[],["science","planetary"],"https://science.nasa.gov/mission/stardust/",2],["hayabusa","HAYABUSA","隼鸟号","probe","SMALL_BODY","belt","2003-05-09","COMPLETED","JAXA","日心轨道，丝川小行星交会","第一次把小行星样本带回地球","遇到燃料泄漏、陀螺故障与通讯中断，仍然在 2010 年带回 1,500 粒丝川的碎屑。","",[],[["mass","510 kg"]],[],["science","planetary"],"https://global.jaxa.jp/projects/sas/hayabusa/",1],["ulysses","ULYSSES","尤利西斯号","probe","SOLAR","sun","1990-10-06","COMPLETED","ESA / NASA","日心极轨道，倾角 80.2°","唯一从太阳两极上空看太阳的探测器","借木星引力把轨道甩成 80 度倾角，绕太阳极区飞了三圈半，工作了 18 年。","",[],[["mass","371 kg"]],[],["science","astronomy"],"https://www.esa.int/",2],["stereo-a","STEREO-A","立体观测 A","probe","SOLAR","sun","2006-10-26","ACTIVE","NASA","日心轨道，领先地球","同时从两侧看太阳，重建日冕物质抛射的三维形状","两个几乎相同的探测器一前一后，第一次给出太阳活动的立体视角。","",[],[["mass","620 kg"]],[],["science","astronomy"],"https://science.nasa.gov/mission/stereo/",2],["sdo","SOLAR DYNAMICS OBSERVATORY","太阳动力学天文台","telescope","SOLAR","sun","2010-02-11","ACTIVE","NASA","地球同步轨道","每 12 秒给太阳拍一次高分辨率照片","三个实验连续观测光球、色球与日冕，是人类最稳定的一台太阳监视器。","",[],[["mass","3,100 kg"]],[],["science","astronomy"],"https://science.nasa.gov/mission/sdo/",1],["wind","WIND","风号","probe","DEEP_SPACE","deep","1994-11-01","ACTIVE","NASA","L1 利萨如轨道","在 L1 点连续监听了三十多年的太阳风","绘制太阳风的三维结构，并和地面站一起构成空间天气的预警链。","",[],[["mass","1,195 kg"]],[],["science","astronomy"],"https://science.nasa.gov/mission/wind/",2],["ace","ACE","先进成分探测器","probe","DEEP_SPACE","deep","1997-08-25","ACTIVE","NASA","L1 晕轨道","提前一小时预警到达地球的太阳风暴","从 L1 点测量太阳风粒子成分，是空间天气预报里最早的一环。","",[],[["mass","785 kg"]],[],["science","astronomy"],"https://science.nasa.gov/mission/ace/",3],["deep-impact","DEEP IMPACT","深度撞击","probe","SMALL_BODY","deep","2005-01-12","COMPLETED","NASA","日心轨道，彗星拦截","用一枚铜弹撞开彗星的内部","370 公斤的撞击器以 10.3 km/s 撞上坦普尔一号，把彗核内部的物质溅到了太空里。","",[],[["mass","650 kg"]],[],["science","planetary"],"https://science.nasa.gov/mission/deep-impact/",2],["herschel","HERSCHEL","赫歇尔空间天文台","telescope","DEEP_SPACE","deep","2009-05-14","COMPLETED","ESA","L2 晕轨道","当时最大的红外望远镜","3.5 米主镜在远红外与亚毫米波段观测，追踪冷尘埃与水的形成路径。","",[],[["mass","3,400 kg"]],[],["astronomy","science"],"https://www.esa.int/",2],["planck","PLANCK","普朗克","telescope","DEEP_SPACE","deep","2009-05-14","COMPLETED","ESA","L2 晕轨道","把宇宙微波背景测到微开尔文","四年的全天图把宇宙的年龄、组分与几何约束到前所未有的精度。","",[],[["mass","1,950 kg"]],[],["astronomy","science"],"https://www.esa.int/",2],["europa-clipper","EUROPA CLIPPER","欧罗巴快帆","probe","DEEP_SPACE","deep","2024-10-14","IN TRANSIT","NASA / JPL","日心轨道，2030 年抵达木星","去木卫二看那片冰下的海","目前最大的行星探测器，将在 2030 年进入木星轨道并做 49 次木卫二飞掠。","",[],[["mass","6,065 kg"]],[],["planetary","science"],"https://science.nasa.gov/mission/europa-clipper/",1],["imap","IMAP","星际绘图与加速探测器","probe","DEEP_SPACE","deep","2025-09-24","IN TRANSIT","NASA","L1 晕轨道","在 L1 点拍摄太阳系风层的边界","十台仪器同时观测太阳风与来自星际空间的中性粒子，绘制日球层顶的完整图像。","",[],[["mass","487 kg"]],[],["science","astronomy"],"https://science.nasa.gov/mission/imap/",2],["tiangong","TIANGONG SPACE STATION","天宫空间站","station","EARTH","earth","2021-04-29","ACTIVE","中国载人航天工程办公室","低地球轨道约 390 km · 倾角 41.5°","中国长期载人空间站","T 字构型：天和核心舱是躯干，问天与梦天两个实验舱分列两侧，由神舟载人飞船与天舟货运飞船往返补给。","目前唯一由单一国家独立建造并长期运营的空间站，也是微重力材料、生命科学与地球观测的常态化平台。",[["mass","约 100 t（三舱）"],["dimensions","T 字构型 · 三舱段"],["orbitPeriod","约 92 min"],["instruments","天和核心舱 · 问天实验舱 · 梦天实验舱"]],[],[["2021-04-29","天和核心舱发射入轨"],["2022-07-24","问天实验舱对接"],["2022-10-31","梦天实验舱对接，T 字构型建成"]],["crewed","science"],"https://www.cmse.gov.cn/",3],["tianhe","TIANHE CORE MODULE","天和核心舱","station","EARTH","earth","2021-04-29","ACTIVE","中国载人航天工程办公室","低地球轨道约 390 km","空间站核心舱与交会对接枢纽","提供生命保障、姿态控制与全部对接端口，是航天员主要的生活与工作区。","它决定整个空间站的构型：两个实验舱、载人飞船与货运飞船都对接在它的节点舱上。",[["mass","约 22.5 t"],["dimensions","长 16.6 m · 最大直径 4.2 m"],["launchVehicle","长征五号 B"]],[],[["2021-04-29","发射入轨"]],["crewed"],"https://www.cmse.gov.cn/",3],["wentian","WENTIAN LABORATORY","问天实验舱","station","EARTH","earth","2022-07-24","ACTIVE","中国载人航天工程办公室","低地球轨道约 390 km","生命科学与生物技术实验舱","携带生命生态与生物技术实验柜，并配有一对大型柔性太阳翼与气闸舱。","它把空间站的实验能力从\"能住人\"扩展成\"能做长期生命科学实验\"。",[["mass","约 23 t"],["launchVehicle","长征五号 B"]],[],[["2022-07-24","发射并对接"]],["crewed","science"],"https://www.cmse.gov.cn/",3],["mengtian","MENGTIAN LABORATORY","梦天实验舱","station","EARTH","earth","2022-10-31","ACTIVE","中国载人航天工程办公室","低地球轨道约 390 km","微重力与材料科学实验舱","配备流体物理、燃烧、材料与基础物理实验柜，以及可把载荷直接搬到舱外的货物气闸舱。","它的对接标志 T 字构型完成，空间站进入常态化运营。",[["mass","约 23 t"],["launchVehicle","长征五号 B"]],[],[["2022-10-31","发射并对接，T 字构型完成"]],["crewed","science"],"https://www.cmse.gov.cn/",3],["shenzhou","SHENZHOU","神舟载人飞船","capsule","EARTH","earth","1999-11-20","ACTIVE","中国载人航天工程办公室","低地球轨道 · 空间站交会对接","中国载人天地往返系统","由轨道舱、返回舱、推进舱组成；2003 年神舟五号把杨利伟送入轨道。","它是空间站轮换值守的唯一载人通道，也是中国载人航天从无到有的那条线。",[["mass","约 8 t"],["dimensions","三舱构型"],["launchVehicle","长征二号 F"]],[],[["1999-11-20","神舟一号无人试验飞行"],["2003-10-15","神舟五号首次载人飞行"]],["crewed","historical"],"https://www.cmse.gov.cn/",3],["tianzhou","TIANZHOU CARGO","天舟货运飞船","capsule","EARTH","earth","2017-04-20","ACTIVE","中国载人航天工程办公室","低地球轨道 · 空间站交会对接","空间站货运补给与推进剂在轨补加","单次可上行约 6 吨物资，并为空间站补加推进剂，也承担轨道抬升。","它让空间站可以长期不落轨地运营——补给与燃料都是它在送。",[["mass","约 13.5 t"],["launchVehicle","长征七号"]],[],[["2017-04-20","天舟一号首飞并完成在轨补加试验"]],["crewed"],"https://www.cmse.gov.cn/",3],["change-6","CHANG'E 6","嫦娥六号","probe","MOON","moon","2024-05-03","COMPLETED","中国国家航天局","月球背面采样返回 · 南极-艾特肯盆地","人类首次月球背面采样返回","从月球背面南极-艾特肯盆地取样，2024 年 6 月 25 日把 1,935.3 克样品带回地球。","背面样品来自更古老的月壳，是理解月球早期演化与背面-正面差异的关键材料。",[["mass","约 8.35 t"],["launchVehicle","长征五号"]],[],[["2024-06-02","在背面南极-艾特肯盆地着陆"],["2024-06-25","样品返回地球"]],["planetary"],"https://www.cnsa.gov.cn/",3],["queqiao","QUEQIAO RELAY","鹊桥中继星","satellite","MOON","moon","2018-05-20","ACTIVE","中国国家航天局","地月 L2 点晕轨道","月球背面与地球之间的通信中继","停在地月 L2 点的晕轨道上，同时看得见月球背面和地球，为嫦娥四号提供唯一的中继链路。","没有它，月球背面着陆器就只能盲降——这是\"着陆在看不见的地方\"必需的前提。",[["mass","约 450 kg"],["launchVehicle","长征四号 C"]],[],[["2018-06-14","进入地月 L2 晕轨道"]],["planetary"],"https://www.cnsa.gov.cn/",3],["zhurong","ZHURONG ROVER","祝融号火星车","rover","MARS","mars","2020-07-23","ACTIVE","中国国家航天局","乌托邦平原南部","中国第一辆火星车","重约 240 kg，携带探地雷达与磁场探测仪，2021 年 5 月 22 日驶上火星表面。","它用雷达第一次系统性地\"看穿\"火星浅表结构，寻找地下冰与沉积层的证据。",[["mass","约 240 kg"],["dimensions","六轮 · 太阳能"]],[],[["2021-05-22","驶离着陆平台开始巡视"]],["planetary"],"https://www.cnsa.gov.cn/",3],["gaofen-4","GAOFEN-4","高分四号","telescope","EARTH","earth","2015-12-28","ACTIVE","中国国家航天局 / 中国资源卫星应用中心","地球静止轨道","静止轨道高分辨率对地观测","在 3.6 万公里高度凝视同一片区域，可对台风、森林火灾等突发事件做分钟级连续观测。","它把对地观测从\"过境拍照\"变成\"持续注视\"，是中国高分辨率对地观测系统的重要一环。",[["mass","约 4,600 kg"],["launchVehicle","长征三号 B"]],[],[["2015-12-29","进入地球静止轨道"]],["science","comms"],"https://www.cnsa.gov.cn/",3],["fengyun-4a","FENGYUN-4A","风云四号 A 星","satellite","EARTH","earth","2016-12-11","ACTIVE","中国气象局 / 国家航天局","地球静止轨道 · 气象","第二代静止气象卫星","搭载多通道扫描成像辐射计与干涉式大气垂直探测仪，可每 15 分钟出全圆盘图。","它把中国静止气象观测推进到三维探测：不仅看云顶，还能读出大气垂直温湿廓线。",[["mass","约 5,400 kg"],["launchVehicle","长征三号 B"]],[],[["2016-12-11","发射"]],["science"],"https://www.cnsa.gov.cn/",3],["haiyang-2a","HAIYANG-2A","海洋二号 A 星","satellite","EARTH","earth","2011-08-15","ACTIVE","中国国家航天局 / 自然资源部","太阳同步轨道 · 海洋动力环境","海洋动力环境探测","用雷达高度计、微波散射计与辐射计测量海面高度、海浪与海面风场。","把海洋从\"偶尔取样\"变成可全球连续测量的动力学系统。",[["mass","约 1,500 kg"],["launchVehicle","长征四号 B"]],[],[["2011-08-16","进入预定轨道"]],["science"],"https://www.cnsa.gov.cn/",3],["mariner-1","MARINER 1","水手一号","probe","EARTH","earth","1962-07-22","LOST","NASA","任务位置示意 · 非实时轨道","美国首次尝试近距离探测金星，但运载火箭制导故障使任务在发射阶段结束","美国首次尝试近距离探测金星，但运载火箭制导故障使任务在发射阶段结束。它展示了早期深空任务对可靠制导的依赖。","",[],[["mass","447 pounds (202.8 kilograms)"],["vehicle","Atlas Agena B (Atlas Agena B no. 5 / Atlas D no. 145 / Agena B no. 6901)"]],[],["science","historical"],"https://science.nasa.gov/mission/mariner-1/",3],["mariner-2","MARINER 2","水手二号","probe","SOLAR","venus","1962-08-27","COMPLETED","NASA","任务位置示意 · 非实时轨道","首次成功飞掠另一颗行星的探测器","首次成功飞掠另一颗行星的探测器。近距离测量揭示金星远比人们曾设想的更炎热，开启了用实测数据认识行星的时代。","",[],[["mass","449 pounds (203.6 kilograms)"],["vehicle","Atlas Agena B (Atlas Agena B no. 6 / Atlas D no. 179 / Agena B no. 6902)"]],[],["science","historical"],"https://science.nasa.gov/mission/mariner-2/",3],["mariner-3","MARINER 3","水手三号","probe","DEEP_SPACE","deep","1964-11-05","LOST","NASA","任务位置示意 · 非实时轨道","计划飞掠火星并拍照，但整流罩未正常分离，太阳能板无法展开，最终失去电力并留在日心轨道","计划飞掠火星并拍照，但整流罩未正常分离，太阳能板无法展开，最终失去电力并留在日心轨道。","",[],[["mass","575 pounds (260.8 kilograms)"],["vehicle","Atlas Agena D (Atlas Agena D no. 11 / Atlas D no. 289 / Agena D no. AD68/6931)"]],[],["science","historical"],"https://science.nasa.gov/mission/mariner-3/",3],["mariner-4","MARINER 4","水手四号","probe","MARS","mars","1964-11-28","COMPLETED","NASA","任务位置示意 · 非实时轨道","首次成功近距离拍摄火星，传回布满撞击坑的地表影像；无线电掩星测量同时约束了稀薄大气，为后来的着陆器设计提供依据","首次成功近距离拍摄火星，传回布满撞击坑的地表影像；无线电掩星测量同时约束了稀薄大气，为后来的着陆器设计提供依据。","",[],[["mass","575 pounds (260.8 kilograms)"],["vehicle","Atlas Agena D (Atlas Agena D no. 12 / Atlas D no. 288 / Agena D no. AD69/6932)"]],[],["science","historical"],"https://science.nasa.gov/mission/mariner-4/",3],["mariner-5","MARINER 5","水手五号","probe","SOLAR","venus","1967-06-14","COMPLETED","NASA","任务位置示意 · 非实时轨道","由水手四号的备份平台改装，飞掠金星并测量其大气、磁场环境和太阳风相互作用","由水手四号的备份平台改装，飞掠金星并测量其大气、磁场环境和太阳风相互作用。","",[],[["mass","537.9 pounds (244.9 kg)"],["vehicle","Atlas Agena D (Atlas Agena D no. 23 / Atlas D no. 5401 / Agena D no. AD157/6933)"]],[],["science","historical"],"https://science.nasa.gov/mission/mariner-5/",3],["mariner-6","MARINER 6","水手六号","probe","MARS","mars","1969-02-25","COMPLETED","NASA","任务位置示意 · 非实时轨道","与水手七号组成双探测器任务，飞掠火星并拍摄地形和测量大气","与水手七号组成双探测器任务，飞掠火星并拍摄地形和测量大气。飞掠只能短暂观察，因此它的成果后来由轨道器长期观测补充。","",[],[["mass","840 pounds (381 kilograms)"],["vehicle","Atlas Centaur (AC-20 / Atlas 3C no. 5403C / Centaur D-1A)"]],[],["science","historical"],"https://science.nasa.gov/mission/mariner-6/",3],["mariner-7","MARINER 7","水手七号","probe","MARS","mars","1969-03-27","COMPLETED","NASA","任务位置示意 · 非实时轨道","在水手六号之后飞掠火星","在水手六号之后飞掠火星。地面团队利用前一艘探测器的发现调整观测计划，增加对南极区域的成像。","",[],[["mass","840 pounds (381 kilograms)"],["vehicle","Atlas Centaur (AC-19 / Atlas 3C no. 5105C / Centaur D-1A)"]],[],["science","historical"],"https://science.nasa.gov/mission/mariner-7/",3],["mariner-8","MARINER 8","水手八号","orbiter","EARTH","earth","1971-05-09","LOST","NASA","任务位置示意 · 非实时轨道","原计划绕火星进行长期探测，但火箭故障导致航天器重返地球大气层，未进入火星轨道","原计划绕火星进行长期探测，但火箭故障导致航天器重返地球大气层，未进入火星轨道。","",[],[["mass","2,200 pounds (997.9 kilograms)"],["vehicle","Atlas Centaur (AC-24 / Atlas 3C no. 5405C / Centaur D-1A)"]],[],["science","historical"],"https://science.nasa.gov/mission/mariner-8/",3],["mariner-9","MARINER 9","水手九号","orbiter","MARS","mars","1971-05-30","COMPLETED","NASA","任务位置示意 · 非实时轨道","第一艘环绕另一颗行星运行的航天器","第一艘环绕另一颗行星运行的航天器。在火星尘暴逐渐消退后绘制大范围地图，揭示巨型火山、峡谷和两颗卫星的细节。","",[],[["mass","2,200 pounds (997.9 kilograms)"],["vehicle","Atlas Centaur (AC-23 / Atlas 3C no. 5404C / Centaur D-1A)"]],[],["science","historical"],"https://science.nasa.gov/mission/mariner-9/",3],["ranger-1","RANGER 1","徘徊者一号","probe","EARTH","earth","1961-08-23","LOST","NASA","任务位置示意 · 非实时轨道","为后续探月任务测试航天器平台和空间环境仪器","为后续探月任务测试航天器平台和空间环境仪器。上面级故障使其滞留近地轨道，随后再入。","",[],[["mass","675 pounds (306.18 kilograms)"],["vehicle","Atlas Agena B (Atlas Agena B no. 1 / Atlas D no. 111 / Agena B no. 6001)"]],[],["science","historical"],"https://science.nasa.gov/mission/ranger-1/",3],["ranger-2","RANGER 2","徘徊者二号","probe","EARTH","earth","1961-11-18","LOST","NASA","任务位置示意 · 非实时轨道","第二次远地点轨道技术试验，上面级故障使航天器未能进入预定轨道","第二次远地点轨道技术试验，上面级故障使航天器未能进入预定轨道。结果推动了后续探月系统的改进。","",[],[["mass","675 pounds (306.18 kilograms)"],["vehicle","Atlas Agena B (Atlas Agena B no. 2 / Atlas D no. 117 / Agena B no. 6002)"]],[],["science","historical"],"https://science.nasa.gov/mission/ranger-2/",3],["ranger-3","RANGER 3","徘徊者三号","probe","DEEP_SPACE","deep","1962-01-26","LOST","NASA","任务位置示意 · 非实时轨道","早期月球撞击探测尝试，故障使其错过月球并进入日心轨道；任务仍取得了行星际伽马射线测量","早期月球撞击探测尝试，故障使其错过月球并进入日心轨道；任务仍取得了行星际伽马射线测量。","",[],[["mass","728 pounds (330 kilograms)"],["vehicle","Atlas Agena B (Atlas Agena B no. 3 / Atlas D no. 121 / Agena B no. 6003)"]],[],["science","historical"],"https://science.nasa.gov/mission/ranger-3/",3],["ranger-4","RANGER 4","徘徊者四号","probe","MOON","moon","1962-04-23","IMPACTED","NASA","任务位置示意 · 非实时轨道","首个到达月球的美国航天器，但计算机故障使其未能开展预定观测，最终撞击月球背面","首个到达月球的美国航天器，但计算机故障使其未能开展预定观测，最终撞击月球背面。到达目标不等于完成科学任务。","",[],[["mass","730 pounds (331.12 kilograms)"],["vehicle","Atlas Agena B (Atlas Agena B no. 4 / Atlas D no. 133 / Agena B no. 6004)"]],[],["science","historical"],"https://science.nasa.gov/mission/ranger-4/",3],["ranger-5","RANGER 5","徘徊者五号","probe","DEEP_SPACE","deep","1962-10-18","LOST","NASA","任务位置示意 · 非实时轨道","计划探测月球，但电力系统故障使电池耗尽，航天器未能完成预定任务","计划探测月球，但电力系统故障使电池耗尽，航天器未能完成预定任务。","",[],[["mass","755 pounds (342.46 kilograms)"],["vehicle","Atlas Agena B (Atlas Agena B no. 7 / Atlas D no. 215 / Agena no. 6005)"]],[],["science","historical"],"https://science.nasa.gov/mission/ranger-5/",3],["ranger-6","RANGER 6","徘徊者六号","probe","MOON","moon","1964-01-30","IMPACTED","NASA","任务位置示意 · 非实时轨道","按计划撞击月球，但电视成像系统失效，未能传回近距离照片，为下一次任务暴露了关键工程问题","按计划撞击月球，但电视成像系统失效，未能传回近距离照片，为下一次任务暴露了关键工程问题。","",[],[["mass","804 Pounds (364.69 Kilograms)"],["vehicle","Atlas Agena B (Atlas Agena B no. 8 / Atlas D no. 199 / Agena B no. 6008)"]],[],["science","historical"],"https://science.nasa.gov/mission/ranger-6/",3],["ranger-8","RANGER 8","徘徊者八号","probe","MOON","moon","1965-02-17","IMPACTED","NASA","任务位置示意 · 非实时轨道","撞击月球前传回七千多张近距离影像，为理解月面地形和准备载人登陆提供资料","撞击月球前传回七千多张近距离影像，为理解月面地形和准备载人登陆提供资料。","",[],[["mass","809 pounds (366.87 kilograms)"],["vehicle","Atlas Agena B (Atlas Agena B no. 13 / Atlas D no. 196 / Agena B no. 6006)"]],[],["science","historical"],"https://science.nasa.gov/mission/ranger-8/",3],["ranger-9","RANGER 9","徘徊者九号","probe","MOON","moon","1965-03-21","IMPACTED","NASA","任务位置示意 · 非实时轨道","徘徊者系列的最后一次任务，在下降至月面过程中连续成像，展示撞击式探测能以有限寿命换取高分辨率近景","徘徊者系列的最后一次任务，在下降至月面过程中连续成像，展示撞击式探测能以有限寿命换取高分辨率近景。","",[],[["mass","809 pounds (366.87 kilograms)"],["vehicle","Atlas Agena B (Atlas Agena B no. 14 / Atlas D no. 204 / Agena B no. 6007)"]],[],["science","historical"],"https://science.nasa.gov/mission/ranger-9/",3],["surveyor-2","SURVEYOR 2","勘测者二号","lander","MOON","moon","1966-09-20","IMPACTED","NASA","任务位置示意 · 非实时轨道","尝试月面软着陆，但一台推力器未能点火，导致姿态失控并撞击月面","尝试月面软着陆，但一台推力器未能点火，导致姿态失控并撞击月面。","",[],[["mass","2,194 pounds (995.2 kilograms)"],["vehicle","Atlas Centaur (AC-7 / Atlas D no. 194 / Centaur D)"]],[],["science","historical"],"https://science.nasa.gov/mission/surveyor-2/",3],["surveyor-3","SURVEYOR 3","勘测者三号","lander","MOON","moon","1967-04-17","COMPLETED","NASA","任务位置示意 · 非实时轨道","在月面成功软着陆并测试土壤机械性质，为阿波罗登月舱提供承载能力证据；阿波罗十二号后来到访其着陆地点","在月面成功软着陆并测试土壤机械性质，为阿波罗登月舱提供承载能力证据；阿波罗十二号后来到访其着陆地点。","",[],[["mass","2,200 pounds (997.9 kilograms)"],["vehicle","Atlas Centaur (AC-12 / Atlas D no. 292 / Centaur D)"]],[],["science","historical"],"https://science.nasa.gov/mission/surveyor-3/",3],["surveyor-4","SURVEYOR 4","勘测者四号","lander","MOON","moon","1967-07-14","LOST","NASA","任务位置示意 · 非实时轨道","在接近月面着陆时突然失去无线电联系，任务未能恢复，着陆结果无法由遥测完整确认","在接近月面着陆时突然失去无线电联系，任务未能恢复，着陆结果无法由遥测完整确认。","",[],[["mass","2,287 pounds (1,037.4 kilograms)"],["vehicle","Atlas Centaur (AC-11 / Atlas D no. 291 / Centaur D)"]],[],["science","historical"],"https://science.nasa.gov/mission/surveyor-4/",3],["surveyor-5","SURVEYOR 5","勘测者五号","lander","MOON","moon","1967-09-08","COMPLETED","NASA","任务位置示意 · 非实时轨道","首次在月球开展原位土壤成分分析","首次在月球开展原位土壤成分分析。虽然推力系统出现泄漏，团队仍调整方案完成软着陆。","",[],[["mass","2,218 pounds (1,006 kilograms)"],["vehicle","Atlas Centaur (AC-13 / Atlas 3C no. 5901C / Centaur D-1A)"]],[],["science","historical"],"https://science.nasa.gov/mission/surveyor-5/",3],["surveyor-6","SURVEYOR 6","勘测者六号","lander","MOON","moon","1967-11-07","COMPLETED","NASA","任务位置示意 · 非实时轨道","在月面进行成像与土壤实验，并通过短暂再点火改变位置，为理解月面着陆和发动机作用提供经验","在月面进行成像与土壤实验，并通过短暂再点火改变位置，为理解月面着陆和发动机作用提供经验。","",[],[["mass","2,223 pounds (1,008.3 kilograms)"],["vehicle","Atlas Centaur (AC-14 / Atlas 3C no. 5902C / Centaur D-1A)"]],[],["science","historical"],"https://science.nasa.gov/mission/surveyor-6/",3],["surveyor-7","SURVEYOR 7","勘测者七号","lander","MOON","moon","1968-01-07","COMPLETED","NASA","任务位置示意 · 非实时轨道","系列最后一艘着陆器，前往月球高地区域，扩展了此前以月海为主的着陆样本，使科学家能够比较不同地质环境","系列最后一艘着陆器，前往月球高地区域，扩展了此前以月海为主的着陆样本，使科学家能够比较不同地质环境。","",[],[["mass","2,293 pounds (1,040.1 kilograms)"],["vehicle","Atlas Centaur (AC-15 / Atlas 3C no. 5903C / Centaur D-1A)"]],[],["science","historical"],"https://science.nasa.gov/mission/surveyor-7/",3],["lunar-orbiter-1","LUNAR ORBITER 1","月球轨道器一号","orbiter","MOON","moon","1966-08-10","IMPACTED","NASA","任务位置示意 · 非实时轨道","以轨道摄影寻找适合勘测者与阿波罗任务的安全着陆区，将月面选址从地面望远镜观测推进到近距离测绘","以轨道摄影寻找适合勘测者与阿波罗任务的安全着陆区，将月面选址从地面望远镜观测推进到近距离测绘。","",[],[["mass","853 pounds (386.9 kilograms)"],["vehicle","Atlas Agena D (Atlas Agena D no. 17 / Atlas D no. 5801 / Agena D no. AD121/6630)"]],[],["science","historical"],"https://science.nasa.gov/mission/lunar-orbiter-1/",3],["lunar-orbiter-2","LUNAR ORBITER 2","月球轨道器二号","orbiter","MOON","moon","1966-11-06","IMPACTED","NASA","任务位置示意 · 非实时轨道","继续拍摄候选着陆地点，也取得哥白尼环形山的著名斜视图；辐射测量帮助评估载人飞行环境","继续拍摄候选着陆地点，也取得哥白尼环形山的著名斜视图；辐射测量帮助评估载人飞行环境。","",[],[["mass","850 pounds (385.6 kilograms)"],["vehicle","Atlas Agena D (Atlas Agena D no. 18 / Atlas D no. 5802 / Agena D no. AD122/6631)"]],[],["science","historical"],"https://science.nasa.gov/mission/lunar-orbiter-2/",3],["lunar-orbiter-3","LUNAR ORBITER 3","月球轨道器三号","orbiter","MOON","moon","1967-02-05","IMPACTED","NASA","任务位置示意 · 非实时轨道","为阿波罗候选着陆点提供补充影像","为阿波罗候选着陆点提供补充影像。尽管部分图像未能传回，任务仍满足主要测绘目标。","",[],[["mass","850 pounds (385.6 kilograms)"],["vehicle","Atlas Agena D (Atlas Agena D no. 20 / Atlas D no. 5803 / Agena D no. AD128/6632)"]],[],["science","historical"],"https://science.nasa.gov/mission/lunar-orbiter-3/",3],["lunar-orbiter-4","LUNAR ORBITER 4","月球轨道器四号","orbiter","MOON","moon","1967-05-04","IMPACTED","NASA","任务位置示意 · 非实时轨道","从以着陆点为中心的拍摄转向更广泛的月球科学测绘，利用极区轨道改善全球覆盖","从以着陆点为中心的拍摄转向更广泛的月球科学测绘，利用极区轨道改善全球覆盖。","",[],[["mass","850 pounds (385.6 kilograms)"],["vehicle","Atlas Agena D (Atlas Agena D no. 22 / Atlas D no. 5804 / Agena D no. AD131/6633)"]],[],["science","historical"],"https://science.nasa.gov/mission/lunar-orbiter-4/",3],["lunar-orbiter-5","LUNAR ORBITER 5","月球轨道器五号","orbiter","MOON","moon","1967-08-01","IMPACTED","NASA","任务位置示意 · 非实时轨道","完成该系列的月球测绘工作，补充潜在着陆点和此前覆盖不足区域的影像，为载人探月提供地形背景","完成该系列的月球测绘工作，补充潜在着陆点和此前覆盖不足区域的影像，为载人探月提供地形背景。","",[],[["mass","850 pounds (385.6 kilograms)"],["vehicle","Atlas Agena D (Atlas Agena D no. 24 / Atlas D no. 5805 / Agena D no. AD159/6634)"]],[],["science","historical"],"https://science.nasa.gov/mission/lunar-orbiter-5/",3],["pioneer-5","PIONEER 5","先驱者五号","probe","SOLAR","sun","1960-03-11","COMPLETED","NASA","任务位置示意 · 非实时轨道","测量行星际磁场与空间环境，帮助建立地球和金星轨道之间的太阳风与磁场图景","测量行星际磁场与空间环境，帮助建立地球和金星轨道之间的太阳风与磁场图景。","",[],[["mass","95 pounds (43.2 kilograms)"],["vehicle","Thor Able IV (Thor Able IV no. 4 / Thor no. 219/DM-1812-6A)"]],[],["science","historical"],"https://science.nasa.gov/mission/pioneer-5/",3],["pioneer-6","PIONEER 6","先驱者六号","probe","SOLAR","sun","1965-12-16","COMPLETED","NASA","任务位置示意 · 非实时轨道","进入日心轨道连续测量行星际现象，以远离地球的位置补充地球附近的太阳活动观测","进入日心轨道连续测量行星际现象，以远离地球的位置补充地球附近的太阳活动观测。","",[],[["mass","137 pounds (62.14 kilograms)"],["vehicle","Thrust Augmented Delta (Thor Delta E no. 35 / Thor no. 460/DSV-3E)"]],[],["science","historical"],"https://science.nasa.gov/mission/pioneer-6/",3],["pioneer-7","PIONEER 7","先驱者七号","probe","SOLAR","sun","1966-08-17","COMPLETED","NASA","任务位置示意 · 非实时轨道","测量太阳风和磁场，并在1986年从远距离经过哈雷彗星附近，提供行星际环境背景数据","测量太阳风和磁场，并在1986年从远距离经过哈雷彗星附近，提供行星际环境背景数据。","",[],[["mass","138 pounds (62.75 kilograms)"],["vehicle","Thrust Augmented Improved Delta (Thor Delta E-1 no. 40 / Thor no. 462/DSV-3E)"]],[],["science","historical"],"https://science.nasa.gov/mission/pioneer-7/",3],["pioneer-8","PIONEER 8","先驱者八号","probe","SOLAR","sun","1967-12-13","COMPLETED","NASA","任务位置示意 · 非实时轨道","长期在日心轨道研究行星际空间，回传数据持续近三十年，体现了简单可靠平台的长期科学价值","长期在日心轨道研究行星际空间，回传数据持续近三十年，体现了简单可靠平台的长期科学价值。","",[],[["mass","144 pounds (65.36 kilograms)"],["vehicle","Thrust-Augmented Thor-Delta (Thor Delta E-1 no. 55 / Thor no. 489 / DSV-3E)"]],[],["science","historical"],"https://science.nasa.gov/mission/pioneer-8/",3],["pioneer-9","PIONEER 9","先驱者九号","probe","SOLAR","sun","1968-11-08","COMPLETED","NASA","任务位置示意 · 非实时轨道","与同系列航天器组成分散于日心空间的测量网络，让科学家能够比较不同位置的太阳风条件","与同系列航天器组成分散于日心空间的测量网络，让科学家能够比较不同位置的太阳风条件。","",[],[["mass","144 pounds (65.36 kilograms)"],["vehicle","Thrust-Augmented Improved ThorDelta (Thor Delta E-1 no. 60 / Thor no. 479 / DSV-3E)"]],[],["science","historical"],"https://science.nasa.gov/mission/pioneer-9/",3],["viking-2","VIKING 2","海盗二号","lander","MARS","mars","1975-09-09","COMPLETED","NASA","任务位置示意 · 非实时轨道","由轨道器与着陆器共同研究火星，结合全球背景、着陆点影像和原位实验","由轨道器与着陆器共同研究火星，结合全球背景、着陆点影像和原位实验。其生命探测实验的解释必须结合土壤化学环境。","",[],[["mass","7,776 pounds (3,527 kilograms)"],["vehicle","Titan IIIE-Centaur (TC-3 / Titan no. E-3 / Centaur no. D-1T)"]],[],["science","historical"],"https://science.nasa.gov/mission/viking-2/",3],["mars-phoenix","MARS PHOENIX","凤凰号","lander","MARS","mars","2007-08-04","COMPLETED","NASA","任务位置示意 · 非实时轨道","在火星北部高纬度软着陆，研究冰、土壤与大气","在火星北部高纬度软着陆，研究冰、土壤与大气。固定式平台以挖掘和原位分析探索浅表环境，补充巡视器的移动观测。","",[],[],[],["science","historical"],"https://science.nasa.gov/mission/mars-phoenix/",3],["messenger","MESSENGER","信使号","orbiter","SOLAR","mercury","2004-08-02","IMPACTED","NASA","任务位置示意 · 非实时轨道","首艘绕水星运行的航天器，长期测量地表成分、地质历史和磁场，并确认极区沉积物主要由水冰构成，最后撞击水星","首艘绕水星运行的航天器，长期测量地表成分、地质历史和磁场，并确认极区沉积物主要由水冰构成，最后撞击水星。","",[],[["mass","2,443 pounds (1,107.9 kilograms)"],["vehicle","Delta 7925H (no. D307)"]],[],["science","historical"],"https://science.nasa.gov/mission/messenger/",3],["deep-space-1","DEEP SPACE 1","深空一号","probe","SMALL_BODY","belt","1998-10-24","COMPLETED","NASA","任务位置示意 · 非实时轨道","验证离子推进、自主导航等十二项技术，并顺访小天体","验证离子推进、自主导航等十二项技术，并顺访小天体。它把工程验证和科学飞掠结合，为后续深空任务降低技术风险。","",[],[["mass","1,071 pounds (486 kilograms)"],["vehicle","Delta 7326-9.5 (no. D261)"]],[],["science","historical"],"https://science.nasa.gov/mission/deep-space-1/",3],["genesis","GENESIS","起源号","probe","SOLAR","sun","2001-08-08","COMPLETED","NASA","任务位置示意 · 非实时轨道","采集太阳风样品并送回地球","采集太阳风样品并送回地球。返回舱硬着陆损坏了部分收集器，但样品仍被回收用于研究太阳物质组成。","",[],[["mass","1,402 pounds (636 kilograms)"],["vehicle","Delta 7326-9.5 (no. D287)"]],[],["science","historical"],"https://science.nasa.gov/mission/genesis/",3],["lcross","LCROSS","月球撞击坑观测与传感卫星","probe","MOON","moon","2009-06-18","IMPACTED","NASA","任务位置示意 · 非实时轨道","与上面级先后撞击月球南极永久阴影区域，观测溅射物以寻找水冰证据，是以撞击开展主动探测的案例","与上面级先后撞击月球南极永久阴影区域，观测溅射物以寻找水冰证据，是以撞击开展主动探测的案例。","",[],[["mass","1,369 pounds (621 kilograms)"],["vehicle","Atlas V 401 (no. AV-020)"]],[],["science","historical"],"https://science.nasa.gov/mission/lcross/",3],["ladee","LADEE","月球大气与尘埃环境探测器","orbiter","MOON","moon","2013-09-06","IMPACTED","NASA","任务位置示意 · 非实时轨道","从低月球轨道测量极稀薄外逸层和尘埃环境，研究无浓厚大气天体的近表面物质循环","从低月球轨道测量极稀薄外逸层和尘埃环境，研究无浓厚大气天体的近表面物质循环。","",[],[],[],["science","historical"],"https://science.nasa.gov/mission/ladee/",3],["clementine","CLEMENTINE","克莱门汀号","orbiter","MOON","moon","1994-01-25","COMPLETED","NASA","任务位置示意 · 非实时轨道","在月球轨道测试航天器技术并开展多波段测绘","在月球轨道测试航天器技术并开展多波段测绘。月球任务成功，但后续小行星飞掠因故障取消。","",[],[["mass","935 pounds (424 kilograms)"],["vehicle","Titan 2G (no. 23G-11)"]],[],["science","historical"],"https://science.nasa.gov/mission/clementine/",3],["lunar-prospector","LUNAR PROSPECTOR","月球勘探者","orbiter","MOON","moon","1998-01-06","IMPACTED","NASA","任务位置示意 · 非实时轨道","测量月球表面成分、重力和磁场，寻找极区富氢物质；这些信号为水冰研究提供线索，但须结合后续任务判读","测量月球表面成分、重力和磁场，寻找极区富氢物质；这些信号为水冰研究提供线索，但须结合后续任务判读。","",[],[["mass","660 pounds (300 kilograms)"],["vehicle","Athena-2 (LM-004)"]],[],["science","historical"],"https://science.nasa.gov/mission/lunar-prospector/",3],["seasat","SEASAT","海洋卫星","satellite","EARTH","earth","1978-06-26","COMPLETED","NASA","任务位置示意 · 非实时轨道","以雷达等遥感仪器研究海洋，推动从太空测量海面形态、海风和海洋动力学，是后来海洋观测卫星的重要技术先导","以雷达等遥感仪器研究海洋，推动从太空测量海面形态、海风和海洋动力学，是后来海洋观测卫星的重要技术先导。","",[],[],[],["science","historical"],"https://science.nasa.gov/mission/seasat/",3],["sorce","SORCE","太阳辐射与气候实验卫星","satellite","EARTH","earth","2003-01-25","COMPLETED","NASA","任务位置示意 · 非实时轨道","测量太阳总辐照度与光谱辐照度，帮助区分太阳输入变化和地球气候系统响应","测量太阳总辐照度与光谱辐照度，帮助区分太阳输入变化和地球气候系统响应。","",[],[],[],["science","historical"],"https://science.nasa.gov/mission/sorce/",3],["trmm","TRMM","热带降雨测量卫星","satellite","EARTH","earth","1997-11-27","COMPLETED","NASA / JAXA","任务位置示意 · 非实时轨道","美国与日本联合研究热带、亚热带降雨的任务，用空间观测补足海洋和偏远地区的雨量资料","美国与日本联合研究热带、亚热带降雨的任务，用空间观测补足海洋和偏远地区的雨量资料。","",[],[],[],["science","historical"],"https://science.nasa.gov/mission/trmm/",3],["uars","UARS","高层大气研究卫星","satellite","EARTH","earth","1991-09-12","COMPLETED","NASA","任务位置示意 · 非实时轨道","研究高层大气成分与能量过程，帮助理解臭氧、化学反应和大气动力学之间的联系","研究高层大气成分与能量过程，帮助理解臭氧、化学反应和大气动力学之间的联系。","",[],[],[],["science","historical"],"https://science.nasa.gov/mission/uars/",3],["rhessi","RHESSI","高能太阳光谱成像卫星","telescope","EARTH","earth","2002-02-05","COMPLETED","NASA","任务位置示意 · 非实时轨道","通过高能辐射研究太阳耀斑中的粒子加速和能量释放，使光学影像之外的高能过程能够被测量","通过高能辐射研究太阳耀斑中的粒子加速和能量释放，使光学影像之外的高能过程能够被测量。","",[],[],[],["science","historical"],"https://science.nasa.gov/mission/rhessi/",3],["trace","TRACE","过渡区与日冕探测器","telescope","EARTH","earth","1998-04-02","COMPLETED","NASA","任务位置示意 · 非实时轨道","对太阳过渡区和日冕成像，观察细小磁结构与高温等离子体之间的联系，帮助研究太阳大气加热","对太阳过渡区和日冕成像，观察细小磁结构与高温等离子体之间的联系，帮助研究太阳大气加热。","",[],[],[],["science","historical"],"https://science.nasa.gov/mission/trace/",3],["sampex","SAMPEX","太阳与磁层粒子探测器","satellite","EARTH","earth","1992-07-03","COMPLETED","NASA","任务位置示意 · 非实时轨道","测量高能带电粒子，研究太阳、宇宙射线和地球磁层中的粒子如何进入并影响近地环境","测量高能带电粒子，研究太阳、宇宙射线和地球磁层中的粒子如何进入并影响近地环境。","",[],[],[],["science","historical"],"https://science.nasa.gov/mission/sampex/",3],["fast","FAST","快速极光快照探测器","satellite","EARTH","earth","1996-08-21","COMPLETED","NASA","任务位置示意 · 非实时轨道","穿越极光相关区域，测量等离子体与粒子过程，用局部高时间分辨率观测解释极光形成机制","穿越极光相关区域，测量等离子体与粒子过程，用局部高时间分辨率观测解释极光形成机制。","",[],[],[],["science","historical"],"https://science.nasa.gov/mission/fast/",3],["image","IMAGE","磁层至极光全球成像卫星","satellite","EARTH","earth","2000-03-25","COMPLETED","NASA","任务位置示意 · 非实时轨道","将局部粒子测量扩展为磁层整体成像，追踪地球磁环境如何响应太阳风变化","将局部粒子测量扩展为磁层整体成像，追踪地球磁环境如何响应太阳风变化。","",[],[],[],["science","historical"],"https://science.nasa.gov/mission/image/",3],["timed","TIMED","热层电离层中间层动力学卫星","satellite","EARTH","earth","2001-12-07","ACTIVE","NASA","任务位置示意 · 非实时轨道","研究中间层与低热层、电离层的能量和动力学，观测连接地球大气与太空的过渡区域","研究中间层与低热层、电离层的能量和动力学，观测连接地球大气与太空的过渡区域。","",[],[],[],["science"],"https://science.nasa.gov/mission/timed/",3],["aim","AIM","中间层冰云探测器","satellite","EARTH","earth","2007-04-25","COMPLETED","NASA","任务位置示意 · 非实时轨道","研究夜光云的形成和变化，利用高层大气中的冰晶云追踪温度、水汽与环境条件","研究夜光云的形成和变化，利用高层大气中的冰晶云追踪温度、水汽与环境条件。","",[],[],[],["science","historical"],"https://science.nasa.gov/mission/aim/",3],["ibex","IBEX","星际边界探测器","satellite","EARTH","earth","2008-10-19","ACTIVE","NASA","任务位置示意 · 非实时轨道","通过能量中性原子观测描绘日球层边界的远程图景，探测器本身并不需要飞到太阳系边界","通过能量中性原子观测描绘日球层边界的远程图景，探测器本身并不需要飞到太阳系边界。","",[],[["mass","176 lbs (80 kilograms)"],["vehicle","Pegasus XL Rocket"]],[],["science"],"https://science.nasa.gov/mission/ibex/",3],["dscovr","DSCOVR","深空气候观测台","satellite","EARTH","earth","2015-02-11","ACTIVE","NASA","任务位置示意 · 非实时轨道","从日地系统附近的远距离观测位置监测太阳风并观测地球，用于空间天气预警和整盘地球研究","从日地系统附近的远距离观测位置监测太阳风并观测地球，用于空间天气预警和整盘地球研究。","",[],[["mass","1,260 pounds (570 kilograms)"],["vehicle","Falcon 9 v1.1"]],[],["science"],"https://science.nasa.gov/mission/dscovr/",3],["nustar","NUSTAR","核光谱望远镜阵列","telescope","EARTH","earth","2012-06-13","ACTIVE","NASA","任务位置示意 · 非实时轨道","聚焦高能X射线，研究黑洞、中子星和超新星遗迹","聚焦高能X射线，研究黑洞、中子星和超新星遗迹。不同波段揭示的物理过程与可见光照片并不相同。","",[],[],[],["science"],"https://science.nasa.gov/mission/nustar/",3],["galex","GALEX","星系演化探测器","telescope","EARTH","earth","2003-04-28","COMPLETED","NASA","任务位置示意 · 非实时轨道","以紫外巡天研究星系中的恒星形成与演化，帮助识别年轻恒星和正在发生恒星形成的区域","以紫外巡天研究星系中的恒星形成与演化，帮助识别年轻恒星和正在发生恒星形成的区域。","",[],[],[],["science","historical"],"https://science.nasa.gov/mission/galex/",3],["fuse","FUSE","远紫外光谱探测器","telescope","EARTH","earth","1999-06-24","COMPLETED","NASA","任务位置示意 · 非实时轨道","通过远紫外光谱研究恒星和星际介质中的气体，不只拍摄外观，而是利用谱线分析物质成分与运动","通过远紫外光谱研究恒星和星际介质中的气体，不只拍摄外观，而是利用谱线分析物质成分与运动。","",[],[],[],["science","historical"],"https://science.nasa.gov/mission/fuse/",3],["suzaku","SUZAKU","朱雀X射线天文卫星","telescope","EARTH","earth","2005-07-10","COMPLETED","JAXA / NASA","任务位置示意 · 非实时轨道","日本主导、美国参与的X射线任务，研究超新星、黑洞及高温宇宙中的元素和能量过程","日本主导、美国参与的X射线任务，研究超新星、黑洞及高温宇宙中的元素和能量过程。","",[],[],[],["science","historical"],"https://science.nasa.gov/mission/suzaku/",3],["hitomi","HITOMI","瞳X射线天文卫星","telescope","EARTH","earth","2016-02-17","COMPLETED","JAXA / NASA","任务位置示意 · 非实时轨道","日本与国际伙伴合作的高能天文台","日本与国际伙伴合作的高能天文台。任务寿命很短，但获得的数据仍用于研究星系团高温气体与元素。","",[],[],[],["science","historical"],"https://science.nasa.gov/mission/hitomi/",3],["rxte","RXTE","罗西X射线时变探测器","telescope","EARTH","earth","1995-12-30","COMPLETED","NASA","任务位置示意 · 非实时轨道","研究黑洞、中子星和白矮星附近随时间快速变化的X射线，利用亮度变化理解极端环境的物理过程","研究黑洞、中子星和白矮星附近随时间快速变化的X射线，利用亮度变化理解极端环境的物理过程。","",[],[],[],["science","historical"],"https://science.nasa.gov/mission/rxte/",3]];
+const QUOTE_ROWS = [["copernicus-middle","Nicolaus Copernicus","哥白尼","In the middle of all sits the Sun.","万物的中央，坐着太阳。","De revolutionibus orbium coelestium, Book I (1543)","https://www.gutenberg.org/ebooks/author/43330",1543,"verified"],["kepler-geometry","Johannes Kepler","开普勒","Where there is matter, there is geometry.","哪里有物质，哪里就有几何。","MacTutor — Kepler quotations","https://mathshistory.st-andrews.ac.uk/Biographies/Kepler/quotations/",1596,"attributed"],["galileo-language","Galileo Galilei","伽利略","Philosophy is written in this grand book — the universe — which stands continually open to our gaze.","哲学写在那本一直摊开在我们眼前的大书里——宇宙。","The Assayer (Il Saggiatore, 1623)","https://mathshistory.st-andrews.ac.uk/Biographies/Galileo/quotations/",1623,"verified"],["galileo-still-moves","Galileo Galilei","伽利略","And yet it moves.","可它仍在转动。","无一手出处 · 流行误归属（MacTutor / MAA 均有说明）","https://old.maa.org/node/3575152",1633,"disputed"],["newton-shoulders","Isaac Newton","牛顿","If I have seen further it is by standing on the shoulders of Giants.","如果说我看得更远，那是因为我站在巨人的肩上。","Letter to Robert Hooke, 5 February 1676 — Newton Project","https://newtonproject.ox.ac.uk/view/texts/normalized/OTHE00018",1676,"verified"],["newton-seas","Isaac Newton","牛顿","I do not know what I may appear to the world, but to myself I seem to have been only like a boy playing on the seashore.","我不知道世人怎样看我，但在我看来，自己不过是个在海边玩耍的孩子。","回忆录（Spence, 1726 记载）· 广泛引用","https://mathshistory.st-andrews.ac.uk/Biographies/Newton/quotations/",1726,"attributed"],["brahe-not-in-vain","Tycho Brahe","第谷·布拉赫","Let me not seem to have lived in vain.","别让我看起来白活了一场。","临终语（据其助手记载）","https://mathshistory.st-andrews.ac.uk/Biographies/Brahe/",1601,"attributed"],["herschel-further","William Herschel","威廉·赫歇尔","I have looked further into space than ever human being did before me.","我望进了比任何前人都更深的太空。","致其妹妹 Caroline 的信（1783 前后）","https://www.britannica.com/biography/William-Herschel",1783,"attributed"],["leavitt-paper","Henrietta Swan Leavitt","亨丽埃塔·莱维特","A straight line can readily be drawn among each of the two series of points corresponding to maxima and minima.","对应极大与极小的两组点，各自都能轻易画出一条直线。","Harvard College Observatory Circular 173 (1912)","https://adsabs.harvard.edu/full/1912HarCi.173....1L",1912,"verified"],["hubble-receding-horizons","Edwin Hubble","哈勃","The history of astronomy is a history of receding horizons.","天文学的历史，就是一部地平线不断后退的历史。","The Realm of the Nebulae (1936)","https://archive.org/details/realmofnebulae0000hubb",1936,"verified"],["hubble-five-senses","Edwin Hubble","哈勃","Equipped with his five senses, man explores the universe around him and calls the adventure Science.","人类用五种感官探索周围的宇宙，并把这场冒险叫作科学。","The Nature of Science (1929)","https://www.jstor.org/stable/2257",1929,"verified"],["payne-joy","Cecilia Payne-Gaposchkin","塞西莉亚·佩恩","There is no joy more intense than that of coming upon a fact that cannot be understood in terms of currently accepted ideas.","没有什么喜悦，比得上撞见一个用现有理论解释不了的事实。","她在哈佛的讲稿与回忆 · 广泛引用","https://www.aip.org/history-programs/physics-history/cecilia-payne-gaposchkin",1956,"attributed"],["rubin-conceptions","Vera Rubin","薇拉·鲁宾","Science progresses best when observations force us to alter our preconceptions.","当观测迫使我们改变成见时，科学才进步得最快。","Her writings on dark matter · 广泛引用","https://www.nsf.gov/news/news_summ.jsp?cntn_id=246357",1990,"attributed"],["rubin-numbers","Vera Rubin","薇拉·鲁宾","Fame is fleeting, but my numbers mean more to me than my name.","名声转瞬即逝，但我的数据比我的名字更重要。","访谈 · 广泛引用","https://www.nsf.gov/news/news_summ.jsp?cntn_id=246357",2000,"attributed"],["cannon-instinct","Annie Jump Cannon","安妮·坎农","It is as if the stars were speaking to me.","就好像星星在对我说话。","关于恒星光谱分类工作的回忆 · 二手来源","https://www.womenshistory.org/education-resources/biographies/annie-jump-cannon",1920,"attributed"],["mitchell-hunger","Maria Mitchell","玛丽亚·米切尔","We have a hunger of the mind which asks for knowledge of all around us, and the more we gain, the more is our desire.","我们心里有一种饥饿，想要知道身边的一切；知道得越多，就越想知道。","她的日记与讲演 (1850s)","https://www.womenshistory.org/education-resources/biographies/maria-mitchell",1855,"attributed"],["sagan-starstuff","Carl Sagan","卡尔·萨根","We are made of star-stuff.","我们由星尘构成。","Cosmos (1980), Episode 1","https://www.loc.gov/item/2013650119/",1980,"verified"],["sagan-somewhere","Carl Sagan","卡尔·萨根","Somewhere, something incredible is waiting to be known.","在某个地方，有某种不可思议的事物正等着被发现。","无一手出处（常被归给萨根，但其著作中查无此句）","https://en.wikiquote.org/wiki/Carl_Sagan",1980,"disputed"],["hawking-look-up","Stephen Hawking","霍金","Remember to look up at the stars and not down at your feet.","记得抬头看星星，而不是低头看脚下。","公开演讲与访谈 · 广泛引用","https://www.hawking.org.uk/",2018,"attributed"]];
+
 const solarCache = { time: -1, pos: null, local: null, faceX: null, faceZ: null };
 
 /* 计算某一时刻太阳系所有天体的世界位置（随银盘缓慢旋转） */
@@ -2718,6 +3048,7 @@ function focusBody(id, dur){
     dist: b.viewDist || b.r * 6.5,
     tx: 0, ty: 0, tz: 0, body: id,
   }, dur || 2.1, easeInOutCubic);
+  openPlanetCard(id);
   setActiveView('sun');
 }
 
@@ -2737,39 +3068,322 @@ function pickBody(cx, cy){
   return best;
 }
 
+/* ===== Solar Atlas 导入内容：人类航天档案 206 件 + 天文学思想长廊 19 条 ===== */
+const escHTML = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const M_KINDS = { satellite: '人造卫星', telescope: '空间望远镜', station: '空间站', constellation: '星座系统', probe: '探测器', lander: '着陆器', orbiter: '轨道器', rover: '巡视器', capsule: '载人飞船' };
+const M_KIND_CH = { satellite: '卫', telescope: '镜', station: '站', constellation: '网', probe: '探', lander: '落', orbiter: '轨', rover: '巡', capsule: '船' };
+const M_STATUS = {
+  ACTIVE: ['在役', 's-op'], EXTENDED: ['超期服役', 's-op'], 'IN TRANSIT': ['在途', 's-op'], LANDED: ['已着陆', 's-op'],
+  COMPLETED: ['任务结束', 's-done'], DECAYED: ['已再入', 's-end'], IMPACTED: ['已撞击', 's-end'], LOST: ['已失联', 's-end'], UNKNOWN: ['待核实', 's-done'],
+};
+const M_OP_STATUS = ['ACTIVE', 'EXTENDED', 'IN TRANSIT', 'LANDED'];
+const M_SPEC_KEYS = { mass: '质量', power: '电源', launchVehicle: '运载火箭', vehicle: '运载火箭', orbitPeriod: '轨道周期', velocity: '速度', dimensions: '尺寸', instruments: '主要仪器', distance: '距离太阳', age: '任务年龄' };
+const M_CAT_ZH = { EARTH: '地球', MOON: '月球', MARS: '火星', OUTER: '外行星', DEEP_SPACE: '深空', SMALL_BODY: '小天体', SOLAR: '太阳' };
+const M_YEAR_MIN = 1957, M_YEAR_MAX = 2025;
+const MISSIONS = MISSION_ROWS.map(r => ({
+  id: r[0], en: r[1], zh: r[2], kind: r[3], cat: r[4], sys: r[5], date: r[6], status: r[7], org: r[8], orbit: r[9],
+  mission: r[10], summary: r[11], why: r[12], specs: r[13].concat(r[14]), timeline: r[15], tags: r[16], src: r[17], imp: r[18],
+  year: parseInt(String(r[6]).slice(0, 4), 10) || 0,
+}));
+const QUOTES = QUOTE_ROWS.map(q => ({ id: q[0], person: q[1], personZh: q[2], quote: q[3], quoteZh: q[4], sourceTitle: q[5], sourceUrl: q[6], year: q[7], status: q[8] }));
+const msState = { year: M_YEAR_MAX, fk: 'ALL', playing: false, timer: 0 };
+
+function msMatch(m){
+  if(m.year > msState.year) return false;
+  const fk = msState.fk;
+  if(fk === 'ALL') return true;
+  if(fk === 'ACTIVE') return M_OP_STATUS.includes(m.status);
+  if(fk === 'CREWED') return m.kind === 'station' || m.kind === 'capsule' || m.tags.includes('crewed');
+  if(fk === 'MOON') return m.cat === 'MOON';
+  if(fk === 'MARS') return m.cat === 'MARS';
+  if(fk === 'DEEP') return m.sys === 'deep' || m.cat === 'DEEP_SPACE' || m.cat === 'OUTER';
+  if(fk === 'TELESCOPE') return m.kind === 'telescope';
+  return true;
+}
+function msDetailHTML(m){
+  const rows = [];
+  if(m.summary) rows.push('<div class="ms-sec"><h5>任务简介</h5><p>' + escHTML(m.summary) + '</p></div>');
+  if(m.why) rows.push('<div class="ms-sec"><h5>为什么重要</h5><p>' + escHTML(m.why) + '</p></div>');
+  if(m.specs.length){
+    rows.push('<div class="ms-sec"><h5>技术档案</h5><dl class="ms-kv">' + m.specs.map(s => '<div><dt>' + escHTML(M_SPEC_KEYS[s[0]] || s[0]) + '</dt><dd>' + escHTML(s[1]) + '</dd></div>').join('') + '</dl></div>');
+  }
+  if(m.timeline.length){
+    rows.push('<div class="ms-sec"><h5>关键节点</h5><ul class="ms-tl-list">' + m.timeline.map(t => '<li><b>' + escHTML(t[0]) + '</b>' + escHTML(t[1]) + '</li>').join('') + '</ul></div>');
+  }
+  if(m.src) rows.push('<div class="ms-sec"><a class="ms-src" href="' + escHTML(m.src) + '" target="_blank" rel="noopener noreferrer">资料来源 ↗</a></div>');
+  return rows.join('');
+}
+function renderMissionList(){
+  const ul = $('#msList'); if(!ul) return;
+  const list = MISSIONS.filter(msMatch).sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : 0);
+  const cutoff = MISSIONS.filter(m => m.year <= msState.year);
+  const opNow = cutoff.filter(m => M_OP_STATUS.includes(m.status)).length;
+  const yEl = $('#msYear'); if(yEl) yEl.textContent = String(msState.year);
+  const yn = $('#msYearNote'); if(yn){ yn.textContent = cutoff.length + ' 次发射 · ' + opNow + ' 在役'; yn.title = '截至 ' + msState.year + ' 年：' + cutoff.length + ' 次发射 · ' + opNow + ' 个仍在工作'; }
+  const rng = $('#msRange');
+  if(rng){
+    rng.value = String(msState.year);
+    rng.style.setProperty('--fill', (((msState.year - M_YEAR_MIN) / (M_YEAR_MAX - M_YEAR_MIN)) * 100).toFixed(1) + '%');
+  }
+  const cnt = $('#msCount');
+  if(cnt){
+    const fb = $$('#msFilters button').find(b => b.dataset.fk === msState.fk);
+    const fname = fb ? fb.textContent : '全部';
+    cnt.textContent = (msState.fk === 'ALL' ? '' : '筛选 · ' + fname + ' · ') + '共 ' + list.length + ' 个对象' + (msState.fk === 'ALL' ? ' · 按发射时间倒序' : '');
+  }
+  if(!list.length){
+    ul.innerHTML = '<li class="ms-empty">这一年还没有符合条件的发射记录<br>拖动上方时间轴换个年份试试</li>';
+    return;
+  }
+  ul.innerHTML = list.map(m => {
+    const st = M_STATUS[m.status] || ['未知', 's-done'];
+    const dateStr = m.date ? m.date.replace(/-/g, '.') : '时间待考';
+    return '<li class="ms" data-id="' + escHTML(m.id) + '">' +
+      '<button class="ms-head" type="button" aria-expanded="false">' +
+        '<span class="ms-ico" data-cat="' + escHTML(m.cat) + '">' + (M_KIND_CH[m.kind] || '星') + '</span>' +
+        '<div class="ms-t"><b>' + escHTML(m.zh) + '<em>' + escHTML(m.en) + '</em></b>' +
+        '<span class="ms-meta">' + dateStr + ' · ' + escHTML(m.org || '—') + ' · ' + escHTML(m.orbit || M_CAT_ZH[m.cat] || '') + '</span></div>' +
+        '<span class="ms-st ' + st[1] + '">' + st[0] + '</span>' +
+      '</button>' +
+      '<p class="ms-goal">' + escHTML(m.mission || m.summary) + '</p>' +
+      '<div class="ms-more"><div><div class="ms-in"></div></div></div>' +
+    '</li>';
+  }).join('');
+}
+function setMissionOpen(li, open){
+  if(!li) return;
+  const on = (open == null) ? !li.classList.contains('open') : !!open;
+  if(on){
+    $$('#msList .ms.open').forEach(x => {
+      if(x === li) return;
+      x.classList.remove('open');
+      const h = x.querySelector('.ms-head'); if(h) h.setAttribute('aria-expanded', 'false');
+    });
+    const m = MISSIONS.find(x => x.id === li.dataset.id);
+    const box = li.querySelector('.ms-in');
+    if(m && box && !box._filled){ box.innerHTML = msDetailHTML(m); box._filled = true; }
+  }
+  li.classList.toggle('open', on);
+  const head = li.querySelector('.ms-head'); if(head) head.setAttribute('aria-expanded', on ? 'true' : 'false');
+  if(on){
+    clearTimeout(setMissionOpen._t);
+    setMissionOpen._t = setTimeout(() => {
+      try{ li.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }catch(_){}
+    }, 430);
+  }
+}
+function stopMsPlay(){
+  if(msState.timer){ clearInterval(msState.timer); msState.timer = 0; }
+  if(msState.playing){
+    msState.playing = false;
+    const btn = $('#msPlay'); if(btn){ btn.classList.remove('on'); btn.textContent = '▶ 回放'; }
+  }
+}
+function startMsPlay(){
+  stopMsPlay();
+  msState.playing = true;
+  msState.year = M_YEAR_MIN;
+  const btn = $('#msPlay'); if(btn){ btn.classList.add('on'); btn.textContent = '■ 停止'; }
+  renderMissionList();
+  const ul = $('#msList'); if(ul) ul.scrollTop = 0;
+  msState.timer = setInterval(() => {
+    if(msState.year >= M_YEAR_MAX){ stopMsPlay(); return; }
+    msState.year++;
+    renderMissionList();
+    const list = $('#msList'); if(list) list.scrollTop = 0;
+  }, 140);
+}
+function renderQuotes(){
+  const ul = $('#quoteList'); if(!ul) return;
+  ul.innerHTML = QUOTES.map(q => {
+    let flag = '';
+    if(q.status === 'attributed') flag = '<span class="qt-flag attributed">归于本人 · 二手来源</span>';
+    else if(q.status === 'disputed') flag = '<span class="qt-flag disputed">归属存疑 · 无一手出处</span>';
+    return '<li class="qt-item">' +
+      '<blockquote>' + escHTML(q.quoteZh) + '</blockquote>' +
+      '<q>' + escHTML(q.quote) + '</q>' +
+      '<div class="qt-by"><b>' + escHTML(q.personZh) + '</b><span>' + escHTML(q.person) + ' · ' + escHTML(q.year) + '</span>' + flag +
+      (q.sourceUrl ? '<a class="qt-src" href="' + escHTML(q.sourceUrl) + '" target="_blank" rel="noopener noreferrer" title="' + escHTML(q.sourceTitle) + '">出处 ↗</a>' : '') +
+      '</div></li>';
+  }).join('');
+}
+function buildSpaceUI(){
+  const list = $('#msList'); if(!list) return;
+  const total = MISSIONS.length;
+  const opCount = MISSIONS.filter(m => M_OP_STATUS.includes(m.status)).length;
+  const deepCount = MISSIONS.filter(m => m.sys === 'deep').length;
+  const $t = $('#msTotal'); if($t) $t.textContent = String(total);
+  const $a = $('#msActive'); if($a) $a.textContent = String(opCount);
+  const $d = $('#msDeep'); if($d) $d.textContent = String(deepCount);
+  msState.year = M_YEAR_MAX;
+  renderMissionList();
+  renderQuotes();
+  list.addEventListener('click', e => {
+    const head = e.target.closest('.ms-head');
+    if(head) setMissionOpen(head.closest('.ms'));
+  });
+  const rng = $('#msRange');
+  if(rng){
+    rng.addEventListener('input', () => {
+      stopMsPlay();
+      msState.year = clamp(parseInt(rng.value, 10) || M_YEAR_MAX, M_YEAR_MIN, M_YEAR_MAX);
+      renderMissionList();
+      list.scrollTop = 0;
+    });
+  }
+  const filters = $('#msFilters');
+  if(filters){
+    filters.addEventListener('click', e => {
+      const b = e.target.closest('button[data-fk]'); if(!b) return;
+      msState.fk = b.dataset.fk;
+      $$('#msFilters button').forEach(x => x.classList.toggle('on', x === b));
+      renderMissionList();
+      list.scrollTop = 0;
+    });
+  }
+  const play = $('#msPlay');
+  if(play) play.addEventListener('click', () => { msState.playing ? stopMsPlay() : startMsPlay(); });
+}
+
+/* ---- 天体详细档案：公共小工具 ---- */
+function moonsOf(id){
+  const out = [];
+  for(let i = 10; i < SOLAR.length; i++){
+    const m = SOLAR[i];
+    if(m.parent !== id) continue;
+    const d = MOON_DOCS[m.key];
+    if(d) out.push({ key: m.key, name: d.name, en: d.en, color: m.color, text: d.text });
+  }
+  return out;
+}
+const ARROW_SVG = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h9.4M8.6 4l4 4-4 4"/></svg>';
+
+/* 图鉴「行星」页：每个天体的可展开详细档案卡片 */
 function buildPlanetList(){
   const ul = $('#planetList'); if(!ul) return;
   ul.innerHTML = '';
   SOLAR.slice(0, 10).forEach((b, id) => {
+    const D = BODY_DOCS[b.key]; if(!D) return;
+    const sats = moonsOf(id);
     const li = document.createElement('li');
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.dataset.body = String(id);
-    btn.innerHTML = '<i style="--pc:' + b.color + '"></i><div><b>' + b.name + '</b><span>' + b.meta + '</span></div>';
-    btn.addEventListener('click', () => {
-      if(panelIsMobile()) setPanel(false);
-      focusBody(id);
-    });
-    li.appendChild(btn); ul.appendChild(li);
+    li.className = 'pc'; li.dataset.body = String(id);
+    li.innerHTML =
+      '<button class="pc-head" type="button" aria-expanded="false">' +
+        '<i class="pc-dot" style="--pc:' + b.color + '"></i>' +
+        '<div class="pc-t"><b>' + b.name + '</b><em>' + D.en + ' · ' + D.type + '</em></div>' +
+        '<span class="pc-chev" aria-hidden="true">▾</span>' +
+      '</button>' +
+      '<p class="pc-tag">' + D.tag + '</p>' +
+      '<div class="pc-more"><div><div class="pc-in">' +
+        '<p class="pc-desc">' + D.desc + '</p>' +
+        '<dl class="pc-stats">' + D.stats.map(s => '<div><dt>' + s[0] + '</dt><dd>' + s[1] + '</dd></div>').join('') + '</dl>' +
+        '<div class="pc-sec"><h5>看点</h5><ul class="pc-hl">' + D.highlights.map(h => '<li>' + h + '</li>').join('') + '</ul></div>' +
+        (sats.length ? '<div class="pc-sec pc-sats"><h5>画面中的卫星</h5><ul>' + sats.map(m => '<li><i style="--mc:' + m.color + '"></i><div><b>' + m.name + '<em>' + m.en + '</em></b><span>' + m.text + '</span></div></li>').join('') + '</ul></div>' : '') +
+        '<div class="pc-sec pc-ex"><h5>代表探测</h5><p>' + D.explore + '</p></div>' +
+        '<button class="pc-fly" type="button" data-fly="' + id + '">飞近观察' + ARROW_SVG + '</button>' +
+      '</div></div></div>';
+    ul.appendChild(li);
   });
+  if(!ul._bound){
+    ul._bound = true;
+    ul.addEventListener('click', e => {
+      const fly = e.target.closest('.pc-fly');
+      if(fly){
+        const id = +fly.dataset.fly;
+        if(panelIsMobile()) setPanel(false);
+        focusBody(id);
+        return;
+      }
+      const head = e.target.closest('.pc-head');
+      if(head) setPlanetCard(head.closest('.pc'));
+    });
+  }
   R.planetListReady = true;
 }
 
-function syncPlanetUI(){
-  if(R.planetListReady){
-    $$('#planetList button').forEach(btn => btn.classList.toggle('on', +btn.dataset.body === goal.body));
+function setPlanetCard(li, open){
+  if(!li) return;
+  const on = (open == null) ? !li.classList.contains('open') : !!open;
+  if(on){
+    $$('#planetList .pc.open').forEach(x => {
+      if(x === li) return;
+      x.classList.remove('open');
+      const h = x.querySelector('.pc-head'); if(h) h.setAttribute('aria-expanded', 'false');
+    });
   }
+  li.classList.toggle('open', on);
+  const head = li.querySelector('.pc-head');
+  if(head) head.setAttribute('aria-expanded', on ? 'true' : 'false');
+  if(on && panelIsOpen()){
+    clearTimeout(setPlanetCard._t);
+    setPlanetCard._t = setTimeout(() => {
+      try{ li.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }catch(_){}
+    }, 470);
+  }
+}
+function openPlanetCard(id){
+  const li = $$('#planetList .pc').find(x => +x.dataset.body === id);
+  if(li && !li.classList.contains('open')) setPlanetCard(li, true);
+}
+
+/* 锁定天体的浮动档案卡（左下角） */
+function renderBodyCard(id){
+  const cap = $('#bodyCap'); if(!cap) return;
+  const b = SOLAR[id], D = BODY_DOCS[b.key]; if(!D) return;
+  const sats = moonsOf(id);
+  cap.style.setProperty('--pc', b.color);
+  cap.dataset.body = String(id);
+  cap.innerHTML =
+    '<div class="bc-head">' +
+      '<i class="bc-dot"></i>' +
+      '<div class="bc-t"><b>' + b.name + '</b><em>' + D.en + ' · ' + D.type + '</em></div>' +
+      '<button class="bc-toggle" id="bcToggle" type="button" aria-expanded="false"><span>档案</span><i class="bc-arrow">▾</i></button>' +
+    '</div>' +
+    '<p class="bc-tag">' + D.tag + '</p>' +
+    '<div class="bc-chips">' + D.chips.map(c => '<span><em>' + c[0] + '</em><b>' + c[1] + '</b></span>').join('') + '</div>' +
+    '<div class="bc-more"><div class="bc-wrap"><div class="bc-scroll">' +
+      '<p class="bc-desc">' + D.desc + '</p>' +
+      '<dl class="bc-stats">' + D.stats.map(s => '<div><dt>' + s[0] + '</dt><dd>' + s[1] + '</dd></div>').join('') + '</dl>' +
+      '<div class="bc-block"><h5>看点</h5><ul class="bc-hl">' + D.highlights.map(h => '<li>' + h + '</li>').join('') + '</ul></div>' +
+      (sats.length ? '<div class="bc-block bc-sats"><h5>画面中的卫星</h5><ul>' + sats.map(m => '<li><i style="--mc:' + m.color + '"></i><div><b>' + m.name + ' <em>' + m.en + '</em></b><span>' + m.text + '</span></div></li>').join('') + '</ul></div>' : '') +
+      '<div class="bc-block bc-ex"><h5>代表探测</h5><p>' + D.explore + '</p></div>' +
+      '<div class="bc-actions"><button class="bc-act" type="button" data-act="sun">返回太阳系总览</button><button class="bc-act" type="button" data-act="hero">回到银河全景</button></div>' +
+    '</div></div></div>';
+  setBodyCardExpanded(false);
+}
+function setBodyCardExpanded(on){
+  const cap = $('#bodyCap'); if(!cap) return;
+  const v = !!on;
+  if(v){ const sc = cap.querySelector('.bc-scroll'); if(sc) sc.scrollTop = 0; }
+  cap.classList.toggle('expanded', v);
+  cap.dataset.expanded = v ? '1' : '0';
+  const btn = cap.querySelector('#bcToggle');
+  if(btn){
+    btn.setAttribute('aria-expanded', v ? 'true' : 'false');
+    const sp = btn.querySelector('span'); if(sp) sp.textContent = v ? '收起' : '档案';
+  }
+}
+/* 太阳在太阳系总览距离下不弹卡，推到近处（或直接聚焦太阳）才出现 */
+function syncBodyCardVis(){
   const cap = $('#bodyCap'); if(!cap) return;
   const id = goal.body;
-  const on = id >= 1 && id <= 9;
+  const on = id >= 0 && id <= 9 && (id >= 1 || goal.dist < 0.24);
+  if(on === !!R._capOn) return;
+  R._capOn = on;
   cap.classList.toggle('on', on);
-  if(on){
-    const b = SOLAR[id];
-    cap.style.setProperty('--pc', b.color);
-    cap.querySelector('b').innerHTML = '<i></i>' + b.name;
-    const narrow = innerWidth <= 640;
-    cap.querySelector('span').textContent = narrow ? b.meta : b.lspan + ' · ' + b.meta + ' · 双击空白处返回全景';
+  if(!on) setBodyCardExpanded(false);
+}
+
+function syncPlanetUI(){
+  const id = goal.body;
+  if(R.planetListReady){
+    $$('#planetList .pc').forEach(li => li.classList.toggle('on', +li.dataset.body === id));
   }
+  if(id >= 0 && id <= 9 && R._capId !== id){
+    R._capId = id;
+    renderBodyCard(id);
+  }
+  syncBodyCardVis();
 }
 function toast(msg, dur){
   const el = $('#toast');
@@ -2930,9 +3544,27 @@ function bindUI(){
   $('#btnFull').addEventListener('click', toggleFullscreen);
   $('#btnSave').addEventListener('click', savePoster);
   $('#qualityBtn').addEventListener('click', cycleQuality);
+  /* 星球档案卡：展开 / 收起、返回总览 / 全景 */
+  $('#bodyCap').addEventListener('click', e => {
+    const tg = e.target.closest('#bcToggle');
+    if(tg){
+      setBodyCardExpanded(!$('#bodyCap').classList.contains('expanded'));
+      return;
+    }
+    const act = e.target.closest('.bc-act');
+    if(act){
+      stopTour(true);
+      if(act.dataset.act === 'hero') goView('hero', 1.6);
+      else goView('sun', 1.9);
+    }
+  });
   document.addEventListener('fullscreenchange', () => {
     $('#btnFull').classList.toggle('active', !!document.fullscreenElement);
   });
+
+  /* 图鉴滚动时给吸顶分页条补上顶部遮罩，避免正文从上方缝隙透出 */
+  const archEl = $('#archive');
+  if(archEl) archEl.addEventListener('scroll', () => { archEl.classList.toggle('scrolled', archEl.scrollTop > 4); }, { passive: true });
 
   /* 图鉴分页 */
   $$('.ar-tabs button').forEach(tb => {
@@ -2943,6 +3575,7 @@ function bindUI(){
         x.setAttribute('aria-selected', on ? 'true' : 'false');
       });
       $$('.ar-pane').forEach(p => p.classList.toggle('on', p.dataset.pane === tb.dataset.tab));
+      if(tb.dataset.tab !== 'space') stopMsPlay();
     });
   });
 
@@ -2969,7 +3602,9 @@ function bindUI(){
     else if(k === 's' || k === 'S'){ savePoster(); }
     else if(k === 'r' || k === 'R'){ stopTour(true); goView('hero', 1.6); }
     else if(k === 'Escape'){
-      if(panelIsMobile() && panelIsOpen()) setPanel(false);
+      const cap = $('#bodyCap');
+      if(cap && cap.classList.contains('on') && cap.classList.contains('expanded')) setBodyCardExpanded(false);
+      else if(panelIsMobile() && panelIsOpen()) setPanel(false);
       else if(tour.on) stopTour(false);
     }
   });
@@ -3114,6 +3749,7 @@ function frame(now){
   resizeIfNeeded(false);
   draw(time);
   updateLabels(time);
+  syncBodyCardVis();
 
   /* FPS 与自适应降档 */
   if(rawDt < 0.12){
@@ -3246,6 +3882,7 @@ function init(){
   buildLabels();
   buildPlanetLabels();
   buildPlanetList();
+  buildSpaceUI();
   $('#qualityBtn').textContent = '画质 · ' + QUALITY[state.quality].label;
   fpsEl = $('#fps');
   bindUI();
@@ -3281,8 +3918,8 @@ function init(){
 
   /* 暴露调试接口 */
   window.__galaxy = {
-    R, cam, goal, state, PRESETS, VIEW_KEYS, counts: galaxy.counts, SOLAR,
-    goView, flyTo, focusBody, distLimits, solarState, getPreset, getFps: () => fpsDisp, tour, toggleTour, setPanel, togglePanel, panelIsOpen, bodyLocalMat,
+    R, cam, goal, state, PRESETS, VIEW_KEYS, counts: galaxy.counts, SOLAR, BODY_DOCS, MOON_DOCS, MISSIONS, QUOTES, msState,
+    goView, flyTo, focusBody, distLimits, solarState, getPreset, getFps: () => fpsDisp, tour, toggleTour, setPanel, togglePanel, panelIsOpen, bodyLocalMat, setBodyCardExpanded, setPlanetCard,
     setTime: t => { simTime = t; },
   };
 
